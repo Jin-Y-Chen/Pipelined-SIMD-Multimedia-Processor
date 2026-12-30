@@ -29,14 +29,11 @@ if {[llength [get_clocks -quiet]] == 0} {
   }
 }
 TCL
-  printf 'report_utilization -hierarchical -file {%s}\n' "${R}_util.rpt"
-  printf 'report_timing_summary -delay_type min_max -report_unconstrained -check_timing_verbose -max_paths 10 -file {%s}\n' "${R}_timing.rpt"
-  printf 'report_timing -delay_type max -max_paths 20 -nworst 2 -sort_by slack -file {%s}\n' "${R}_timing_paths.rpt"
+  printf 'report_utilization -file {%s}\n' "${R}_util.rpt"
+  printf 'report_utilization -hierarchical -append -file {%s}\n' "${R}_util.rpt"
+  printf 'report_timing_summary -delay_type min_max -max_paths 1 -file {%s}\n' "${R}_timing.rpt"
   printf 'report_power -file {%s}\n' "${R}_power.rpt"
   printf 'report_clock_utilization -file {%s}\n' "${R}_clock.rpt"
-  printf 'report_high_fanout_nets -max 20 -file {%s}\n' "${R}_fanout.rpt"
-  printf 'report_control_sets -verbose -file {%s}\n' "${R}_control_sets.rpt"
-  printf 'report_drc -file {%s}\n' "${R}_drc.rpt"
   echo "exit"
 } > "$MMU_BUILD/synth.tcl"
 

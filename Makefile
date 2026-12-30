@@ -7,7 +7,7 @@
 #   make prog FILE=data_hazard.txt PORT=COM4
 #   make sim TEST=pc
 #   make sim TEST=Multimedia_Processor_Unit GUI=1
-#   make synth TEST=pc
+#   make syn TEST=pc
 #   V=1 make sim TEST=pc
 
 Q       := $(if $(V),,@)
@@ -18,14 +18,14 @@ TIME    ?= 1ms
 FILE    ?= main.txt
 PORT    ?= COM4
 
-.PHONY: help asm tests prog elab sim synth regress env clean
+.PHONY: help asm tests prog elab sim syn regress env clean
 
 .DEFAULT_GOAL := help
 
 help:
 	@echo "Usage: make <target> [VAR=val]"
 	@echo "  asm tests prog     embedded/   FILE PORT"
-	@echo "  elab sim synth     scr/        VARIANT TEST GUI TIME"
+	@echo "  elab sim syn       scr/        VARIANT TEST GUI TIME"
 	@echo "  regress env clean"
 	@echo "  V=1 verbose"
 	@$(MAKE) -s -C embedded help
@@ -37,7 +37,7 @@ asm tests:
 prog:
 	$(MAKE) -C embedded prog FILE="$(FILE)" PORT="$(PORT)" V="$(V)"
 
-elab sim synth regress env:
+elab sim syn regress env:
 	$(MAKE) -C scr $@ VARIANT="$(VARIANT)" TEST="$(TEST)" GUI="$(GUI)" TIME="$(TIME)" V="$(V)"
 
 clean:

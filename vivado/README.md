@@ -43,7 +43,7 @@ Why `cmd.exe`: the tools are Windows `.bat` files. Every tool run is a short Win
 | `*.wdb` | `xsim` | Waveform database (copied to `sim/waveforms/`) |
 | `xvhdl.log` `xelab.log` `xsim.log` | tools | Session logs (copied to `sim/logs/`) |
 | `<dut>.dcp` | `syn` | Synth checkpoint (copied to `syn/results/`) |
-| `<dut>_*.rpt` | `syn` | Area, timing, power, clock, fanout, DRC (copied to `syn/reports/`) |
+| `<dut>_*.rpt` | `syn` | Area, timing, power, clock (copied to `syn/reports/`) |
 | `synth.log` | `syn` | Session log (copied to `syn/logs/`) |
 
 Everything except this README and `.gitkeep` is generated and gitignored.

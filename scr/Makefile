@@ -1,6 +1,6 @@
 #   make -C scr sim TEST=pc
 #   make -C scr sim TEST=Multimedia_Processor_Unit GUI=1
-#   make -C scr synth TEST=pc VARIANT=v1_mmu_core
+#   make -C scr syn TEST=pc VARIANT=v1_mmu_core
 # File sets: ../config/$(VARIANT).toml  (do not edit recipes to add a DUT)
 
 SHELL   := /bin/bash
@@ -15,7 +15,7 @@ GUI     ?= 0
 TIME    ?= 1ms
 CFG     := $(REPO)/config/$(VARIANT).toml
 
-.PHONY: help env elab sim synth regress clean
+.PHONY: help env elab sim syn regress clean
 
 .DEFAULT_GOAL := help
 
@@ -25,7 +25,7 @@ help:
 	@echo "scr/  VARIANT=$(VARIANT)  TEST=$(TEST)  GUI=$(GUI)  TIME=$(TIME)  V=$(if $(V),1,0)"
 	@echo "  elab      scr/bin/elab \$$TEST"
 	@echo "  sim       scr/bin/sim  \$$TEST   (GUI=1 waveform)"
-	@echo "  synth     scr/bin/syn  \$$TEST"
+	@echo "  syn       scr/bin/syn  \$$TEST"
 	@echo "  regress   scr/bin/regress"
 	@echo "  env       source scr/lib/env.sh"
 	@echo "  clean     vivado/ xsim logs"
@@ -44,8 +44,8 @@ sim:
 	$(Q)printf '  [%-6s] %s  TEST=%s%s\n' SIM "$(VARIANT)" "$(TEST)" "$(if $(filter 1,$(GUI)),  GUI,)"
 	$(Q)$(run) MMU_TIME="$(TIME)" "$(BIN)/sim" "$(TEST)" $(if $(filter 1,$(GUI)),-gui)
 
-synth:
-	$(Q)printf '  [%-6s] %s  TEST=%s\n' SYNTH "$(VARIANT)" "$(TEST)"
+syn:
+	$(Q)printf '  [%-6s] %s  TEST=%s\n' SYN "$(VARIANT)" "$(TEST)"
 	$(Q)$(run) "$(BIN)/syn" "$(TEST)"
 
 regress:

@@ -54,7 +54,7 @@ syn pc
   vivado -mode batch -source vivado/synth.tcl
   files: config/<variant>.toml   work: vivado/
   out:   syn/logs/  syn/reports/  syn/results/
-  reports: area (util)  timing  power  clock  fanout  control_sets  drc
+  reports: area (util)  timing  power  clock
 EOF
 }
 
@@ -385,5 +385,5 @@ publish_syn() {
   if [[ ! -s "$dest" ]] || log_fail "$dest"; then echo "FAIL  $dut"; return 1; fi
   echo "PASS  $dut"
   echo "      syn/results/${dut}.dcp"
-  echo "      syn/reports/${dut}_{util,timing,timing_paths,power,clock,fanout,control_sets,drc}.rpt"
+  echo "      syn/reports/${dut}_{util,timing,power,clock}.rpt"
 }

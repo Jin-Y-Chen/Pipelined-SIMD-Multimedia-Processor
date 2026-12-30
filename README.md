@@ -39,7 +39,7 @@ The emphasis is on **verification-first RTL development**: each stage/block has 
 
 ## Repository layout
 
-RTL variants stay under `rtl/<variant>/`. From the repo root: `make help` (wraps `scr/` scripts; file sets in `config/<variant>.toml`).
+RTL variants stay under `rtl/<variant>/`. File sets: `config/<variant>.toml`. Make usage: this README, `embedded/README.md`, `scr/README.md`.
 
 ```
 docs/                 datasheets, specifications, architecture diagrams, images
@@ -49,9 +49,34 @@ sim/                  waveforms, logs, results (copied from vivado/)
 syn/                  reports, logs, results (.dcp) (copied from vivado/)
 fpga/                 Basys 3 constraints + tracked bitstreams
 embedded/             src, tests, tools, build, debug — see embedded/README.md
-scr/                  Makefile, bin/{elab,sim,syn,regress}, lib/{env.sh,lib.sh}
+scr/                  Makefile, bin/{elab,sim,syn,regress}, lib/{env.sh,lib.sh} — see scr/README.md
 vivado/               compile/elab/synth work (xvhdl, xelab, xsim → xsim.dir/)
 ```
+
+## Make
+
+Thin root `Makefile` delegates to `embedded/` and `scr/`. `V=1` prints full commands.
+
+| Target | Directory | Variables |
+|--------|-----------|-----------|
+| `asm` `tests` `prog` | `embedded/` | `FILE` `PORT` |
+| `elab` `sim` `syn` `regress` `env` | `scr/` | `VARIANT` `TEST` `GUI` `TIME` |
+| `clean` | both | |
+| `help` | both | |
+
+```bash
+make help
+make asm
+make tests
+make prog FILE=data_hazard.txt PORT=COM4
+make sim TEST=pc
+make sim TEST=Multimedia_Processor_Unit GUI=1
+make syn TEST=Multimedia_Processor_Unit VARIANT=v1_mmu_core
+make regress
+V=1 make sim TEST=pc
+```
+
+Same via the domain Makefiles: `make -C embedded asm`, `make -C scr sim TEST=pc`.
 
 ---
 

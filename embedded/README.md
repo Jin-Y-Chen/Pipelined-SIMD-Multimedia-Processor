@@ -1,24 +1,61 @@
-# Assemble and program
+# embedded/
+
+C assembler and UART loader. `foo.asm` → `build/foo.txt` → serial into the FPGA.
 
 ```
 embedded/
   tools/   assembler.c, loader.py
   src/     main.asm
   tests/   data_hazard.asm, control_hazard.asm
-  build/   assembler + <name>.txt  (generated, named after the .asm)
-  debug/   sim register dump
+  build/   assembler + <name>.txt  (generated)
+  debug/   sim register dump (sim-only; UART does not write here)
 ```
 
-From the repo root. `foo.asm` → `build/foo.txt` → UART into the FPGA.
+## Targets
 
-**Example:** assemble `src/main.asm` and send it on `COM4`.
+| Target | What |
+|--------|------|
+| `asm` | `src/main.asm` → `build/main.txt` |
+| `tests` | `tests/*.asm` → `build/<name>.txt` |
+| `prog` | UART `build/$(FILE)` → `$(PORT)` |
+| `clean` | assembler binary and `build/*.txt` |
+| `help` | this list |
+
+GNU make reserves `load`, so the UART target is **`prog`**.
+
+## Variables
+
+| Variable | Default | |
+|----------|---------|--|
+| `FILE` | `main.txt` | name under `build/` |
+| `PORT` | `COM4` | Windows COM (Device Manager → USB serial, not Bluetooth) |
+| `V` | unset | `V=1` prints full commands |
+
+Baud is **921600**. From WSL, `python.exe` is Windows Python so `COM4` works (`pip install pyserial`).
+
+## Examples
+
+```bash
+make -C embedded help
+make -C embedded asm
+make -C embedded prog FILE=main.txt PORT=COM4
+make -C embedded tests
+make -C embedded prog FILE=data_hazard.txt PORT=COM4
+make -C embedded prog FILE=control_hazard.txt PORT=COM4
+make -C embedded clean
+V=1 make -C embedded asm
+```
+
+Same from the repo root:
 
 ```bash
 make asm
 make prog FILE=main.txt PORT=COM4
+make tests
+make prog FILE=data_hazard.txt PORT=COM4
 ```
 
-Same steps by hand:
+By hand:
 
 ```bash
 gcc -std=c11 -O2 embedded/tools/assembler.c -o embedded/build/assembler
@@ -26,19 +63,7 @@ embedded/build/assembler embedded/src/main.asm embedded/build/main.txt
 python.exe embedded/tools/loader.py main.txt COM4
 ```
 
-`loader.py` reads files from `build/`. Baud is **921600**. Use Device Manager → Ports (USB serial, not Bluetooth). From WSL, `python.exe` is Windows Python so `COM4` works. Needs `pip install pyserial`.
-
----
-
-**Hazard tests** (`data_hazard.asm` → `data_hazard.txt`, `control_hazard.asm` → `control_hazard.txt`):
-
-```bash
-make tests
-make prog FILE=data_hazard.txt PORT=COM4
-make prog FILE=control_hazard.txt PORT=COM4
-```
-
-**Sim** — TB reads `embedded/build/data_hazard.txt` and writes `embedded/debug/register_file.txt` (sim-only; UART does not write `debug/`).
+Sim TBs read `embedded/build/data_hazard.txt` and write `embedded/debug/register_file.txt`:
 
 ```bash
 make tests
