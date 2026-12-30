@@ -1,4 +1,6 @@
 # OS / editor
+.venv/
+venv/
 Thumbs.db
 Desktop.ini
 .DS_Store
@@ -18,29 +20,51 @@ vivado_pid*
 hs_err_pid*
 dfx_runtime.txt
 
-# Bitstreams: keep the FPGA deliverables, drop stray copies in RTL
+# Generated FPGA artifacts (keep deliverable bitstreams)
 *.bit
-!fpga/**/*.bit
+!fpga/bitstreams/**/*.bit
+*.rpt
 
-# Simulation / tool build trees (scripts stay; generated projects do not)
+# Generated compile/elab/synth work (XSim writes xsim.dir/ here)
 build/
-**/build/
-sim/work/*
-!sim/work/.gitkeep
-sim/internal/*
-!sim/internal/.gitkeep
+vivado/*
+!vivado/.gitkeep
+!vivado/README.md
+xsim.dir/
 
-# Testbench dumps (instruction_file.txt is stimulus — keep it)
+# Simulation outputs
+sim/logs/*
+!sim/logs/.gitkeep
+sim/waveforms/*
+!sim/waveforms/.gitkeep
+sim/results/*
+!sim/results/.gitkeep
+sim/work/
+sim/internal/
+
+# Synthesis outputs (copied from vivado/)
+*.dcp
+syn/logs/*
+!syn/logs/.gitkeep
+syn/reports/*
+!syn/reports/.gitkeep
+syn/results/*
+!syn/results/.gitkeep
+
+# Testbench dumps
 **/internal_result/
-sim/scripts/internal/*.txt
+embedded/debug/*
+!embedded/debug/.gitkeep
 register_file.txt
 buffer_file.txt
 tsb_buffer.txt
 out_buffer.txt
 
-# Waveform / HDL sim intermediates
+# Vivado / XSim intermediates
 *.vcd
-*.ghw
-*.cf
-xsim.dir/
+*.fst
 *.obj
+obj_dir/
+
+# Embedded generated assembler + instruction images
+embedded/build/*

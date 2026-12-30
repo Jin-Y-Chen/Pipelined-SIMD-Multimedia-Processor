@@ -9,7 +9,7 @@
 [![FPGA - Artix-7](https://img.shields.io/badge/FPGA-Artix--7-red?style=for-the-badge)](https://www.xilinx.com/products/silicon-devices/fpga/artix-7.html)
 [![Board - Basys3](https://img.shields.io/badge/Board-Basys3-green?style=for-the-badge)](https://digilent.com/reference/programmable-logic/basys-3/start)
 [![Tool - Vivado](https://img.shields.io/badge/Tool-Vivado-orange?style=for-the-badge)](https://www.xilinx.com/products/design-tools/vivado.html)
-[![Loader - USART](https://img.shields.io/badge/Loader-USART-brightgreen?style=for-the-badge)](rtl/mmu_simple_v2/USART_Unit_VHDL/USART_unit.vhd)
+[![Loader - USART](https://img.shields.io/badge/Loader-USART-brightgreen?style=for-the-badge)](rtl/mmu_simple_v2/bus/USART_unit.vhd)
 
 **May 2026 | Jin Yuan Chen**
 
@@ -18,7 +18,7 @@
 ---
 
 <p align="center">
-  <img src="docs/diagrams/mmu_simple_rtl_v1.png" alt="Simple MMU Structural RTL" style="max-width:100%; height:auto;"/>
+  <img src="docs/architecture/mmu_simple_rtl_v1.png" alt="Simple MMU Structural RTL" style="max-width:100%; height:auto;"/>
 </p>
 <p align="center">
   <em>Figure 1: Main structural RTL diagram of the 4-stage pipeline datapath (IF/ID/EX/WB) including inter-stage registers, forwarding path, and MMU execution block.</em>
@@ -37,9 +37,27 @@ The emphasis is on **verification-first RTL development**: each stage/block has 
 
 ---
 
+## Repository layout
+
+RTL variants stay under `rtl/<variant>/`. From the repo root: `make help` (wraps `scr/` scripts; file sets in `config/<variant>.toml`).
+
+```
+docs/                 datasheets, specifications, architecture diagrams, images
+rtl/<variant>/        pkg, core/{stages,units,control}, mem, bus, top
+verify/               directed testbenches, UVM skeleton, assertions, reference models
+sim/                  waveforms, logs, results (copied from vivado/)
+syn/                  reports, logs, results (.dcp) (copied from vivado/)
+fpga/                 Basys 3 constraints + tracked bitstreams
+embedded/             src, tests, tools, build, debug — see embedded/README.md
+scr/                  Makefile, bin/{elab,sim,syn,regress}, lib/{env.sh,lib.sh}
+vivado/               compile/elab/synth work (xvhdl, xelab, xsim → xsim.dir/)
+```
+
+---
+
 ## Architecture (RTL hierarchy)
 
-The primary top-level entity is `Multimedia_Processor_Unit` (see `rtl/mmu_simple_v2/mmu_cpu/Multimedia_Processor_Unit.vhd` and `rtl/mmu_simple_v1/Multimedia_Processor_Unit.vhd`).
+The primary core entity is `Multimedia_Processor_Unit` (see `rtl/mmu_simple_v2/core/Multimedia_Processor_Unit.vhd` and `rtl/mmu_simple_v1/core/Multimedia_Processor_Unit.vhd`). The FPGA wrapper is `rtl/mmu_simple_v2/top/Processor_Controller.vhd`.
 
 At a high level, the core is built as a structural hierarchy:
 
@@ -56,7 +74,7 @@ Multimedia_Processor_Unit (top)
 │   ├── id_ex                 — ID→EX inter-stage register
 │   ├── forward               — WB→EX bypass network for data hazards
 │   ├── mmu                   — Multimedia execution core (opcode dispatch)
-│   └── operation_package/    — Behavioral procedures implementing instruction groups
+│   └── pkg/                  — Behavioral procedures implementing instruction groups
 │       ├── load_immediate.vhd
 │       ├── saturate_math.vhd
 │       └── rest_instruction.vhd
@@ -92,9 +110,9 @@ Compares EX source pointers (`ex_rs*_ptr`) against the WB destination pointer (`
 ### `mmu` — Multimedia execution core (EX stage)
 Dispatches instruction behavior based on opcode groups. In `mmu_simple_v2`, the EX logic delegates to procedure packages such as:
 
-- `operation_package/load_immediate.vhd`
-- `operation_package/saturate_math.vhd`
-- `operation_package/rest_instruction.vhd`
+- `rtl/<variant>/pkg/load_immediate.vhd`
+- `rtl/<variant>/pkg/saturate_math.vhd`
+- `rtl/<variant>/pkg/rest_instruction.vhd`
 
 This keeps the EX datapath readable while allowing the instruction set to be extended by adding/adjusting procedures.
 
@@ -115,14 +133,14 @@ This keeps the EX datapath readable while allowing the instruction set to be ext
 
 | Level | Where | What was validated |
 |-------|--------|-------------------|
-| **Block** | `sim/tb/mmu_simple_v*/**/` | Each pipeline stage and MMU opcode group in isolation |
-| **Core** | `sim/tb/mmu_simple_v1/`, `sim/tb/mmu_simple_v2/Multimedia_Processor_Unit_tb.vhd` | Full 4-stage IF→WB datapath (v1 & v2) |
-| **Peripheral** | `sim/tb/mmu_simple_v2/usart_rx/` | UART program loader |
-| **System** | `sim/tb/mmu_simple_v2/Processor_Controller_tb.vhd` | FPGA top: CPU + memory + USART load FSM |
+| **Block** | `verification/directed/mmu_simple_v*/**/` | Each pipeline stage and MMU opcode group in isolation |
+| **Core** | `verification/directed/mmu_simple_v1/`, `verification/directed/mmu_simple_v2/Multimedia_Processor_Unit_tb.vhd` | Full 4-stage IF→WB datapath (v1 & v2) |
+| **Peripheral** | `verification/directed/mmu_simple_v2/usart_rx/` | UART program loader |
+| **System** | `verification/directed/mmu_simple_v2/Processor_Controller_tb.vhd` | FPGA top: CPU + memory + USART load FSM |
 
 ---
 
 ## Notes
 
 - This project intentionally prioritizes **clarity and module boundaries** over micro-optimizations.
-- The EX stage is structured so new operations can be added by extending the `operation_package/` procedures and wiring decode fields consistently.
+- The EX stage is structured so new operations can be added by extending the `pkg/` procedures and wiring decode fields consistently.

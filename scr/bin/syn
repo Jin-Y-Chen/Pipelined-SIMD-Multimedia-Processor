@@ -1,0 +1,50 @@
+#!/usr/bin/env bash
+# syn pc
+set -u
+MMU_BIN=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
+MMU_SCR=$(cd "$MMU_BIN/.." && pwd)
+# shellcheck source=../lib/lib.sh
+source "$MMU_SCR/lib/lib.sh"
+
+[[ ${1:-} == -h || ${1:-} == --help ]] && { help_syn; exit 0; }
+[[ -n "${1:-}" ]] || { help_syn >&2; exit 1; }
+require_env || exit 1
+collect_sources "$1" 0 || exit 1
+
+mkdir -p "$MMU_BUILD"
+R=$(tcl_path "$MMU_BUILD/${MMU_DUT}")
+{
+  echo "set_param general.maxThreads 4"
+  for f in "${MMU_SRC_FILES[@]}"; do printf 'read_vhdl {%s}\n' "$(tcl_path "$f")"; done
+  printf 'synth_design -top %s -part %s\n' "$MMU_DUT" "$MMU_PART"
+  printf 'write_checkpoint -force {%s}\n' "$(tcl_path "$MMU_BUILD/${MMU_DUT}.dcp")"
+  # 100 MHz default so timing/power reports have a clock (Basys 3).
+  cat <<'TCL'
+if {[llength [get_clocks -quiet]] == 0} {
+  foreach p {clk clock clk_i sys_clk} {
+    if {[llength [get_ports -quiet $p]]} {
+      create_clock -period 10.000 -name sys_clk [get_ports $p]
+      break
+    }
+  }
+}
+TCL
+  printf 'report_utilization -hierarchical -file {%s}\n' "${R}_util.rpt"
+  printf 'report_timing_summary -delay_type min_max -report_unconstrained -check_timing_verbose -max_paths 10 -file {%s}\n' "${R}_timing.rpt"
+  printf 'report_timing -delay_type max -max_paths 20 -nworst 2 -sort_by slack -file {%s}\n' "${R}_timing_paths.rpt"
+  printf 'report_power -file {%s}\n' "${R}_power.rpt"
+  printf 'report_clock_utilization -file {%s}\n' "${R}_clock.rpt"
+  printf 'report_high_fanout_nets -max 20 -file {%s}\n' "${R}_fanout.rpt"
+  printf 'report_control_sets -verbose -file {%s}\n' "${R}_control_sets.rpt"
+  printf 'report_drc -file {%s}\n' "${R}_drc.rpt"
+  echo "exit"
+} > "$MMU_BUILD/synth.tcl"
+
+echo "syn   work=vivado/  out=syn/"
+for f in "${MMU_SRC_FILES[@]}"; do echo "      $(repo_rel "$f")"; done
+if is_win; then
+  xilinx "$MMU_BUILD/synth.log" "\"$(to_win "$MMU_VIVADO")\" -mode batch -nojournal -log synth_vivado.log -source synth.tcl" || exit 1
+else
+  xilinx "$MMU_BUILD/synth.log" "$MMU_VIVADO" -mode batch -nojournal -log "$MMU_BUILD/synth_vivado.log" -source "$MMU_BUILD/synth.tcl" || exit 1
+fi
+publish_syn "$MMU_DUT" "$MMU_BUILD/synth.log"

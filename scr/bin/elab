@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+# elab pc
+set -u
+MMU_BIN=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
+MMU_SCR=$(cd "$MMU_BIN/.." && pwd)
+# shellcheck source=../lib/lib.sh
+source "$MMU_SCR/lib/lib.sh"
+
+[[ ${1:-} == -h || ${1:-} == --help ]] && { help_elab; exit 0; }
+[[ -n "${1:-}" ]] || { help_elab >&2; exit 1; }
+require_env || exit 1
+collect_sources "$1" 1 || exit 1
+
+mkdir -p "$MMU_BUILD"
+clear_prev_run
+write_prj "$MMU_BUILD/sources.prj"
+printf '%s\n' "$MMU_SNAP" > "$MMU_BUILD/latest_snap.txt"
+printf '%s\n' "$MMU_TB_TOP" > "$MMU_BUILD/latest_tb.txt"
+tb_instances "$MMU_TB_FILE" | tr '\n' ' ' > "$MMU_BUILD/latest_inst.txt"
+
+echo "elab  work=vivado/"
+for f in "${MMU_SRC_FILES[@]}"; do echo "      $(repo_rel "$f")"; done
+
+if is_win; then
+  xilinx "$MMU_BUILD/xvhdl.log" "\"$(to_win "$MMU_XVHDL")\" --relax -prj sources.prj" || exit 1
+  xilinx "$MMU_BUILD/xelab.log" "\"$(to_win "$MMU_XELAB")\" --debug all --relax --mt 2 --snapshot $MMU_SNAP work.$MMU_TB_TOP" || exit 1
+else
+  xilinx "$MMU_BUILD/xvhdl.log" "$MMU_XVHDL" --relax -prj "$MMU_BUILD/sources.prj" || exit 1
+  xilinx "$MMU_BUILD/xelab.log" "$MMU_XELAB" --debug all --relax --mt 2 --snapshot "$MMU_SNAP" "work.$MMU_TB_TOP" || exit 1
+fi

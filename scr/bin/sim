@@ -1,0 +1,58 @@
+#!/usr/bin/env bash
+# sim pc          headless
+# sim pc -gui     waveform
+set -u
+MMU_BIN=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
+MMU_SCR=$(cd "$MMU_BIN/.." && pwd)
+# shellcheck source=../lib/lib.sh
+source "$MMU_SCR/lib/lib.sh"
+
+GUI=0
+DUT=""
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    -h|--help) help_sim; exit 0 ;;
+    -gui|--gui|-GUI) GUI=1; shift ;;
+    -Batch|-batch) GUI=0; shift ;;
+    -Time) MMU_TIME=$2; shift 2 ;;
+    -*) help_sim >&2; exit 1 ;;
+    *) DUT=$1; shift ;;
+  esac
+done
+
+require_env || exit 1
+[[ -n "$DUT" ]] && { "$MMU_BIN/elab" "$DUT" || exit 1; }
+[[ -f "$MMU_BUILD/latest_snap.txt" ]] || exit 1
+
+SNAP=$(tr -d '\r' < "$MMU_BUILD/latest_snap.txt")
+TB=$(tr -d '\r' < "$MMU_BUILD/latest_tb.txt")
+INSTS=$(tr -d '\r' < "$MMU_BUILD/latest_inst.txt" 2>/dev/null || true)
+stage_sim_files
+LOG=$MMU_SIM/logs/${SNAP}.log
+{
+  printf 'catch { add_wave / }\n'
+  printf 'catch { add_wave /%s }\n' "$TB"
+  for inst in $INSTS; do printf 'catch { add_wave /%s/%s }\n' "$TB" "$inst"; done
+  printf 'log_wave /\nrun %s\n' "$MMU_TIME"
+  [[ "$GUI" != 1 ]] && printf 'quit\n'
+} > "$MMU_BUILD/run.tcl"
+
+rm -f "$MMU_BUILD/xsim.log"
+if [[ "$GUI" == 1 ]]; then
+  echo "sim   $SNAP  $MMU_TIME  -gui"
+  echo "      work  vivado/"
+  if is_win; then
+    xilinx "$LOG" "\"$(to_win "$MMU_XSIM")\" $SNAP -gui -tclbatch run.tcl -onfinish stop -onerror stop" || exit 1
+  else
+    xilinx "$LOG" "$MMU_XSIM" "$SNAP" -gui -tclbatch "$MMU_BUILD/run.tcl" -onfinish stop -onerror stop || exit 1
+  fi
+else
+  echo "sim   $SNAP  $MMU_TIME"
+  echo "      work  vivado/"
+  if is_win; then
+    xilinx "$LOG" "\"$(to_win "$MMU_XSIM")\" $SNAP -tclbatch run.tcl" || exit 1
+  else
+    xilinx "$LOG" "$MMU_XSIM" "$SNAP" -tclbatch "$MMU_BUILD/run.tcl" || exit 1
+  fi
+fi
+publish_sim "$SNAP" "$LOG"

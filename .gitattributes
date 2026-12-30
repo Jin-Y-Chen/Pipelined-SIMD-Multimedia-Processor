@@ -3,3 +3,5 @@ sim/scripts/*.sh text eol=lf
 sim/scripts/vset text eol=lf
 sim/scripts/xelab text eol=lf
 sim/scripts/xsim text eol=lf
+scr/lib/*.sh text eol=lf
+scr/bin/* text eol=lf

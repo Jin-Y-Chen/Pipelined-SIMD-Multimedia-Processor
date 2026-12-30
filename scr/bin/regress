@@ -1,0 +1,41 @@
+#!/usr/bin/env bash
+# regress
+set -u
+MMU_BIN=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
+MMU_SCR=$(cd "$MMU_BIN/.." && pwd)
+# shellcheck source=../lib/lib.sh
+source "$MMU_SCR/lib/lib.sh"
+
+LIST=0
+[[ ${1:-} == -h || ${1:-} == --help ]] && { help_regress; exit 0; }
+[[ ${1:-} == -List || ${1:-} == -list ]] && LIST=1
+require_env || exit 1
+load_alias_map
+
+DUTS=()
+for d in ${ALIAS_ORDER[@]+"${ALIAS_ORDER[@]}"}; do
+  [[ -n "${ALIAS_TB[$d]:-}" ]] && DUTS+=("$d")
+done
+
+echo "regress  $MMU_VARIANT  (${#DUTS[@]})"
+if [[ "$LIST" == 1 ]]; then
+  for d in "${DUTS[@]}"; do echo "  $d"; done
+  exit 0
+fi
+
+pass=0 fail=0
+REPORT=$MMU_SIM/results/regress.txt
+: > "$REPORT"
+for dut in "${DUTS[@]}"; do
+  echo ""
+  echo "==== $dut ===="
+  if "$MMU_BIN/sim" "$dut"; then
+    pass=$((pass + 1))
+  else
+    echo "FAIL  $dut" >> "$REPORT"
+    fail=$((fail + 1))
+  fi
+done
+echo "$pass passed, $fail failed"
+echo "$pass passed, $fail failed" >> "$REPORT"
+[[ "$fail" -eq 0 ]]
