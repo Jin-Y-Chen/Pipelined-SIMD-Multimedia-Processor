@@ -7,135 +7,86 @@ end entity;
 
 architecture behavior of state_fsm_tb is
 
-    --------------------------------------------------------------------
-    -- Clock
-    --------------------------------------------------------------------
-    signal clk : std_logic := '0';
     constant PERIOD : time := 10 ns;
 
-    --------------------------------------------------------------------
-    -- Inputs
-    --------------------------------------------------------------------
-    signal ex_brch : std_logic := '0';
-    signal ex_state : std_logic_vector(1 downto 0) := "00";
-    signal pc_sctrl  : std_logic := '0';
-
-    --------------------------------------------------------------------
-    -- Outputs
-    --------------------------------------------------------------------
-    signal exw_state : std_logic_vector(1 downto 0);
-    signal exw_sctrl   : std_logic;
+    signal ex_bctrl  : std_logic := '0';
+    signal fw_state  : std_logic_vector(1 downto 0) := "00";
+    signal ex_sctrl  : std_logic := '0';
+    signal fsm_state : std_logic_vector(1 downto 0);
+    signal fsm_sctrl : std_logic;
 
 begin
 
-    --------------------------------------------------------------------
-    -- Clock generator
-    --------------------------------------------------------------------
-    clk <= not clk after PERIOD/2;
-
-    --------------------------------------------------------------------
-    -- DUT
-    --------------------------------------------------------------------
-    dut : entity work.state_fsm
+    dut : entity work.state_lookup
         port map (
-            --clk      => clk,
-            ex_brch   => ex_brch,
-            ex_state => ex_state,
-            pc_sctrl => pc_sctrl,
-            exw_state => exw_state,
-            exw_sctrl => exw_sctrl
+            ex_bctrl  => ex_bctrl,
+            fw_state  => fw_state,
+            ex_sctrl  => ex_sctrl,
+            fsm_state => fsm_state,
+            fsm_sctrl => fsm_sctrl
         );
 
-    --------------------------------------------------------------------
-    -- Stimulus
-    --------------------------------------------------------------------
     stim : process
     begin
-        ------------------------------------------------------------
-        -- INIT
-        ------------------------------------------------------------
-        ex_brch <= '0';
-        pc_sctrl  <= '0';
-        ex_state <= "00";
-
-        wait for PERIOD/2;
-
-        ------------------------------------------------------------
-        -- TEST 1: State "00" ? taken (pc_sctrl = 1)
-        -- Expect: exw_state = "01", exw_sctrl = 1
-        ------------------------------------------------------------
-        ex_state <= "00";
-        ex_brch   <= '1';
-        pc_sctrl  <= '1';
-
+        -- TEST 1: state 00, branch taken -> 01
+        fw_state <= "00";
+        ex_bctrl <= '1';
+        ex_sctrl <= '1';
         wait for PERIOD;
+        assert fsm_state = "01" and fsm_sctrl = '1'
+            report "TEST 1 failed" severity error;
 
-        ------------------------------------------------------------
-        -- TEST 2: State "01" ? taken
-        -- Expect: exw_state = "11", exw_sctrl = 1
-        ------------------------------------------------------------
-        ex_state <= "01";
-        pc_sctrl  <= '1';
-
+        -- TEST 2: state 01, taken -> 11
+        fw_state <= "01";
+        ex_sctrl <= '1';
         wait for PERIOD;
+        assert fsm_state = "11" and fsm_sctrl = '1'
+            report "TEST 2 failed" severity error;
 
-        ------------------------------------------------------------
-        -- TEST 3: State "01" ? not taken
-        -- Expect: exw_state = "00", exw_sctrl = 1
-        ------------------------------------------------------------
-        ex_state <= "01";
-        pc_sctrl  <= '0';
-
+        -- TEST 3: state 01, not taken -> 00
+        fw_state <= "01";
+        ex_sctrl <= '0';
         wait for PERIOD;
+        assert fsm_state = "00" and fsm_sctrl = '1'
+            report "TEST 3 failed" severity error;
 
-        ------------------------------------------------------------
-        -- TEST 4: State "11" ? mispredict (pc_sctrl = 0)
-        -- Expect: exw_state = "01", exw_sctrl = 1
-        ------------------------------------------------------------
-        ex_state <= "11";
-        pc_sctrl  <= '0';
-
+        -- TEST 4: state 11, mispredict -> 01
+        fw_state <= "11";
+        ex_sctrl <= '0';
         wait for PERIOD;
+        assert fsm_state = "01" and fsm_sctrl = '1'
+            report "TEST 4 failed" severity error;
 
-        ------------------------------------------------------------
-        -- TEST 5: State "11" ? correct (pc_sctrl = 1)
-        -- Expect: no change, exw_sctrl = 0
-        ------------------------------------------------------------
-        ex_state <= "11";
-        pc_sctrl  <= '1';
-
+        -- TEST 5: state 11, correct taken -> stay 11
+        fw_state <= "11";
+        ex_sctrl <= '1';
         wait for PERIOD;
+        assert fsm_state = "11" and fsm_sctrl = '0'
+            report "TEST 5 failed" severity error;
 
-        ------------------------------------------------------------
-        -- TEST 6: State "10" ? taken
-        -- Expect: exw_state = "11", exw_sctrl = 1
-        ------------------------------------------------------------
-        ex_state <= "10";
-        pc_sctrl  <= '1';
-
+        -- TEST 6: state 10, taken -> 11
+        fw_state <= "10";
+        ex_sctrl <= '1';
         wait for PERIOD;
+        assert fsm_state = "11" and fsm_sctrl = '1'
+            report "TEST 6 failed" severity error;
 
-        ------------------------------------------------------------
-        -- TEST 7: State "10" ? not taken
-        -- Expect: exw_state = "00", exw_sctrl = 1
-        ------------------------------------------------------------
-        ex_state <= "10";
-        pc_sctrl  <= '0';
-
+        -- TEST 7: state 10, not taken -> 00
+        fw_state <= "10";
+        ex_sctrl <= '0';
         wait for PERIOD;
+        assert fsm_state = "00" and fsm_sctrl = '1'
+            report "TEST 7 failed" severity error;
 
-        ------------------------------------------------------------
-        -- TEST 8: No branch/jump ? no update
-        ------------------------------------------------------------
-        ex_brch <= '0';
-        ex_state <= "01";
-        pc_sctrl  <= '1';
-
+        -- TEST 8: not a branch -> hold state
+        ex_bctrl <= '0';
+        fw_state <= "01";
+        ex_sctrl <= '1';
         wait for PERIOD;
+        assert fsm_state = "01" and fsm_sctrl = '0'
+            report "TEST 8 failed" severity error;
 
-        ------------------------------------------------------------
-        -- END SIMULATION
-        ------------------------------------------------------------
+        report "state_lookup tests completed" severity note;
         wait;
     end process;
 

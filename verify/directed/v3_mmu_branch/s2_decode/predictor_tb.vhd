@@ -7,140 +7,56 @@ entity predictor_tb is
 end entity;
 
 architecture behavior of predictor_tb is
-    signal id_pc     : std_logic_vector(COUNTER_LENGTH-1 downto 0);
-    signal id_immed  : std_logic_vector(IMMEDIATE_LENGTH-1 downto 0);
-    signal ifd_target : std_logic_vector(COUNTER_LENGTH-1 downto 0);
+    constant PERIOD : time := 10 ns;
 
+    signal id_target : std_logic_vector(COUNTER_LENGTH-1 downto 0) := (others => '0');
+    signal id_state  : std_logic_vector(1 downto 0) := "00";
     signal id_jump   : std_logic := '0';
-    signal id_branch : std_logic := '0';
-
-    signal ex_pc     : std_logic_vector(COUNTER_LENGTH-1 downto 0);
-    signal exw_state  : std_logic_vector(1 downto 0);
-	signal exw_sctrl  : std_logic := '0';
-	
-    ----------------------------------------------------------------
-    -- DUT outputs
-    ----------------------------------------------------------------
-    signal id_target  : std_logic_vector(COUNTER_LENGTH-1 downto 0);
-    signal id_tctrl   : std_logic;
-
-    signal pred_pc    : std_logic_vector(COUNTER_LENGTH-1 downto 0);
-    signal id_pctrl : std_logic;
-    signal id_state   : std_logic_vector(1 downto 0);
-	signal id_brch	  : std_logic;
+    signal pred_pc   : std_logic_vector(COUNTER_LENGTH-1 downto 0);
+    signal id_pctrl  : std_logic;
 
 begin
-    ----------------------------------------------------------------
-    -- DUT instantiation
-    ----------------------------------------------------------------
     dut : entity work.predictor
         port map (
-            id_pc      => id_pc,
-            id_immed   => id_immed,
-            ifd_target  => ifd_target,
-
-            id_jump    => id_jump,
-            id_branch  => id_branch,
-
-            ex_pc      => ex_pc,
-            exw_state   => exw_state,			
-			exw_sctrl  => exw_sctrl,
-			
-            id_target  => id_target,
-            id_tctrl   => id_tctrl,
-
-            pred_pc    => pred_pc,
-            id_pctrl => id_pctrl,
-            id_state   => id_state,  
-			id_brch	   => id_brch
+            id_target => id_target,
+            id_state  => id_state,
+            id_jump   => id_jump,
+            pred_pc   => pred_pc,
+            id_pctrl  => id_pctrl
         );
 
-    ----------------------------------------------------------------
-    -- Stimulus
-    ----------------------------------------------------------------
     stim : process
     begin
-        ----------------------------------------------------------------
-        -- INIT
-        ----------------------------------------------------------------
-        id_pc      <= (others => '0');
-        id_immed   <= (others => '0');
-        ifd_target  <= (others => '0');
+        id_target <= std_logic_vector(to_unsigned(20, COUNTER_LENGTH));
 
-        id_jump    <= '0';
-        id_branch  <= '0';
-
-        exw_sctrl  <= '0';
-        ex_pc      <= (others => '0');
-        exw_state   <= "11";
-
-        wait for PERIOD/2;
-
-        ----------------------------------------------------------------
-        -- TEST 1: Jump (always taken, first encounter)
-        ----------------------------------------------------------------
-        id_pc      <= std_logic_vector(to_unsigned(16, COUNTER_LENGTH));
-        id_immed   <= std_logic_vector(to_signed(4, IMMEDIATE_LENGTH));
-        ifd_target  <= std_logic_vector(to_unsigned(20, COUNTER_LENGTH));
-        id_jump    <= '1';
-        id_branch <= '0';
-
+        -- Not taken: state 00/01, not a jump
+        id_jump  <= '0';
+        id_state <= "00";
         wait for PERIOD;
+        assert id_pctrl = '0' report "state 00 should not predict taken" severity error;
 
-        ----------------------------------------------------------------
-        -- TEST 2: Same jump again (should predict taken)
-        ----------------------------------------------------------------
-        id_jump   <= '1';
-        id_branch <= '0';
-
+        id_state <= "01";
         wait for PERIOD;
+        assert id_pctrl = '0' report "state 01 should not predict taken" severity error;
 
-        ----------------------------------------------------------------
-        -- TEST 3: Branch (allocate new state entry)
-        ----------------------------------------------------------------
-        id_pc      <= std_logic_vector(to_unsigned(32, COUNTER_LENGTH));
-        id_immed   <= std_logic_vector(to_signed(-8, IMMEDIATE_LENGTH));
-        ifd_target  <= std_logic_vector(to_unsigned(24, COUNTER_LENGTH));
-        id_jump    <= '0';
-        id_branch  <= '1';
-
+        -- Taken: state 10/11
+        id_state <= "10";
         wait for PERIOD;
+        assert id_pctrl = '1' report "state 10 should predict taken" severity error;
+        assert pred_pc = id_target report "taken predict should drive id_target" severity error;
 
-        ----------------------------------------------------------------
-        -- TEST 4: Writeback (branch NOT taken ? state = 01 or 00)
-        ----------------------------------------------------------------
-        exw_sctrl <= '1';
-        ex_pc     <= std_logic_vector(to_unsigned(32, COUNTER_LENGTH));
-        exw_state  <= "01";
-
+        id_state <= "11";
         wait for PERIOD;
-        exw_sctrl <= '0';
+        assert id_pctrl = '1' report "state 11 should predict taken" severity error;
 
+        -- Jump always taken
+        id_jump  <= '1';
+        id_state <= "00";
         wait for PERIOD;
+        assert id_pctrl = '1' report "jump should predict taken" severity error;
+        assert pred_pc = id_target report "jump should drive id_target" severity error;
 
-        ----------------------------------------------------------------
-        -- TEST 5: Same branch again (observe updated state)
-        ----------------------------------------------------------------
-        id_jump   <= '0';
-        id_branch <= '1';
-
-        wait for PERIOD;
-
-        ----------------------------------------------------------------
-        -- TEST 6: Writeback (branch TAKEN ? state = 11)
-        ----------------------------------------------------------------
-        exw_sctrl <= '1';
-        ex_pc     <= std_logic_vector(to_unsigned(32, COUNTER_LENGTH));
-        exw_state  <= "11";
-
-        wait for PERIOD;
-        exw_sctrl <= '0';
-
-        wait for PERIOD;
-
-        ----------------------------------------------------------------
-        -- END SIMULATION
-        ----------------------------------------------------------------
+        report "predictor tests completed" severity note;
         wait;
     end process;
 

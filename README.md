@@ -60,7 +60,7 @@ Thin root `Makefile` delegates to `embedded/` and `scr/`. `V=1` prints full comm
 | Target | Directory | Variables |
 |--------|-----------|-----------|
 | `asm` `tests` `prog` | `embedded/` | `FILE` `PORT` |
-| `elab` `sim` `syn` `regress` `env` | `scr/` | `VARIANT` `TEST` `GUI` `TIME` |
+| `elab` `sim` `syn` `regress` `env` | `scr/` | `TEST` version (`1`/`2`/`3`), or `VARIANT` `TEST` `GUI` `TIME` |
 | `clean` | both | |
 | `help` | both | |
 
@@ -69,14 +69,15 @@ make help
 make asm
 make tests
 make prog FILE=data_hazard.txt PORT=COM4
-make sim TEST=pc
-make sim TEST=Multimedia_Processor_Unit GUI=1
-make syn TEST=Multimedia_Processor_Unit VARIANT=v1_mmu_core
-make regress
-V=1 make sim TEST=pc
+make sim pc
+make sim Multimedia_Processor_Unit 3
+make sim Multimedia_Processor_Unit 1 GUI=1
+make syn Multimedia_Processor_Unit 1
+make regress 3
+V=1 make sim pc
 ```
 
-Same via the domain Makefiles: `make -C embedded asm`, `make -C scr sim TEST=pc`.
+Same via the domain Makefiles: `make -C embedded asm`, `make -C scr sim Multimedia_Processor_Unit 3`.
 
 ---
 
@@ -158,10 +159,10 @@ This keeps the EX datapath readable while allowing the instruction set to be ext
 
 | Level | Where | What was validated |
 |-------|--------|-------------------|
-| **Block** | `verification/directed/mmu_simple_v*/**/` | Each pipeline stage and MMU opcode group in isolation |
-| **Core** | `verification/directed/mmu_simple_v1/`, `verification/directed/mmu_simple_v2/Multimedia_Processor_Unit_tb.vhd` | Full 4-stage IF→WB datapath (v1 & v2) |
-| **Peripheral** | `verification/directed/mmu_simple_v2/usart_rx/` | UART program loader |
-| **System** | `verification/directed/mmu_simple_v2/Processor_Controller_tb.vhd` | FPGA top: CPU + memory + USART load FSM |
+| **Block** | `verify/directed/v1_mmu_core/`, `verify/directed/v2_mmu_USART/`, `verify/directed/v3_mmu_branch/` | Each pipeline stage and MMU opcode group in isolation |
+| **Core** | `verify/directed/v1_mmu_core/Multimedia_Processor_Unit_tb.vhd`, `verify/directed/v2_mmu_USART/Multimedia_Processor_Unit_tb.vhd` | Full 4-stage IF→WB datapath (v1 & v2) |
+| **Peripheral** | `verify/directed/v2_mmu_USART/usart_rx/` | UART program loader |
+| **System** | `verify/directed/v2_mmu_USART/Processor_Controller_tb.vhd` | FPGA top: CPU + memory + USART load FSM |
 
 ---
 

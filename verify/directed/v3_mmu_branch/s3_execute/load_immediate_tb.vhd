@@ -2,7 +2,6 @@ library ieee;
 use ieee.std_logic_1164.all;
 use ieee.numeric_std.all;
 use work.numeric_var.all;
-use work.all;
 
 entity mmu_LDI_tb is 
 end mmu_LDI_tb;
@@ -17,11 +16,8 @@ architecture test_bench of mmu_LDI_tb is
 	signal ex_immed		: std_logic_vector(IMMEDIATE_LENGTH-1 downto 0);	
 	
 	--branching
-	signal ex_pctrl		: std_logic;
-	signal ex_pc		: std_logic_vector(COUNTER_LENGTH-1 downto 0);
-	signal ex_brch		: std_logic;
-	signal pc_sctrl		: std_logic;
-	signal flush_ctrl 	: std_logic;
+	signal ex_bctrl		: std_logic := '0';
+	signal ex_sctrl		: std_logic;
 	
 	--outputs
 	signal ex_rd		: std_logic_vector(REGISTER_LENGTH-1 downto 0);
@@ -69,20 +65,14 @@ begin
 	
 	UUT : entity work.mmu 
 		port map(
-        ex_opcode      => ex_opcode,
-
+        ex_opcode   => ex_opcode,
         fw_rs3    	=> fw_rs3,
         fw_rs2    	=> fw_rs2,
         fw_rs1    	=> fw_rs1,
         ex_immed    => ex_immed,
-		
-		ex_pctrl	=> ex_pctrl,
-		ex_pc		=> ex_pc,
-		
-		pc_sctrl	=> pc_sctrl,
-		flush_ctrl	=> flush_ctrl, 
-		ex_brch		=> ex_brch,
-        ex_rd   	=> ex_rd
+		ex_bctrl	=> ex_bctrl,
+        ex_rd   	=> ex_rd,
+		ex_sctrl	=> ex_sctrl
 		);
 	
 	-- stimulus process
@@ -92,7 +82,9 @@ begin
 -- load_immediate TEST w/ indexing
 --------------------------------------------------------------------	    
 		ex_immed <= x"DEAD";
-	    fw_rs3 <= (others => '0'); 
+	    fw_rs3 <= (others => '0');
+	    fw_rs2 <= (others => '0');
+	    fw_rs1 <= (others => '0'); 
 	--------------------------------------------------------------------
 	-- TEST: ex_opcode = 0--000
 	--------------------------------------------------------------------
@@ -130,6 +122,7 @@ begin
             severity error;	 
 			
         report "TEST COMPLETED: load_immediate w/ indexing" severity warning;
+        wait;
 	end process;				
 end test_bench;
 

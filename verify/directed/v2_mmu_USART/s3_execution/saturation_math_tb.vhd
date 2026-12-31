@@ -2,7 +2,6 @@ library ieee;
 use ieee.std_logic_1164.all;
 use ieee.numeric_std.all;
 use work.numeric_var.all;
-use work.all;
 
 entity mmu_STM_tb is 
 end mmu_STM_tb;
@@ -72,19 +71,10 @@ begin
 	UUT : entity work.mmu 
 		port map(
         opcode      => opcode,
-
-        in_rs3    	=> in_rs3,
-        in_rs2    	=> in_rs2,
-        in_rs1    	=> in_rs1,
+        fw_rs3    	=> in_rs3,
+        fw_rs2    	=> in_rs2,
+        fw_rs1    	=> in_rs1,
         in_immed    => in_immed,
-		
-		rs3_ptr		=> rs3_ptr,
-		rs2_ptr		=> rs2_ptr,
-		rs1_ptr		=> rs1_ptr,
-		
-		wb_rd 	  	=> wb_rd,
-		wb_rd_ptr 	=> wb_rd_ptr,
-		in_wback 	=> in_wback,
         out_rd   	=> out_rd
 		);
 		   
@@ -96,6 +86,8 @@ begin
 ---------------------------------------------------------------- 
 		in_immed <= x"DEAD";
 		in_rs3 <= x"000100020003000470057006F0077008";
+		in_rs2 <= (others => '0');
+		in_rs1 <= (others => '0');
 		in_rs2 <= x"000800070006000570047003F0027001";
 		in_rs1 <= x"00000000000000007FFF00007FFF0000";  
 
@@ -174,7 +166,8 @@ begin
 		    report "Test failed: 100111, out_rd = x" & slv_to_hex(out_rd)
 		    severity error;																   
 		
-		report "TEST COMPLETED: saturate_math w/o saturating" severity warning;  
+		report "TEST COMPLETED: saturate_math w/o saturating" severity warning;
+		wait;
 	end process;				
 end test_bench;
 

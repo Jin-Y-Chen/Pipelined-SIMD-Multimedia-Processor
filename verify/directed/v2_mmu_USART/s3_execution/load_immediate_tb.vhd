@@ -2,7 +2,6 @@ library ieee;
 use ieee.std_logic_1164.all;
 use ieee.numeric_std.all;
 use work.numeric_var.all;
-use work.all;
 
 entity mmu_LDI_tb is 
 end mmu_LDI_tb;
@@ -72,19 +71,10 @@ begin
 	UUT : entity work.mmu 
 		port map(
         opcode      => opcode,
-
-        in_rs3    	=> in_rs3,
-        in_rs2    	=> in_rs2,
-        in_rs1    	=> in_rs1,
+        fw_rs3    	=> in_rs3,
+        fw_rs2    	=> in_rs2,
+        fw_rs1    	=> in_rs1,
         in_immed    => in_immed,
-		
-		rs3_ptr		=> rs3_ptr,
-		rs2_ptr		=> rs2_ptr,
-		rs1_ptr		=> rs1_ptr,
-		
-		wb_rd 	  	=> wb_rd,
-		wb_rd_ptr 	=> wb_rd_ptr,
-		in_wback 	=> in_wback,
         out_rd   	=> out_rd
 		);
 	
@@ -95,7 +85,9 @@ begin
 -- load_immediate TEST w/ indexing
 --------------------------------------------------------------------	    
 		in_immed <= x"DEAD";
-	    in_rs3 <= (others => '0'); 
+	    in_rs3 <= (others => '0');
+	    in_rs2 <= (others => '0');
+	    in_rs1 <= (others => '0'); 
 	--------------------------------------------------------------------
 	-- TEST: opcode = 0--000
 	--------------------------------------------------------------------
@@ -133,6 +125,7 @@ begin
             severity error;	 
 			
         report "TEST COMPLETED: load_immediate w/ indexing" severity warning;
+        wait;
 	end process;				
 end test_bench;
 

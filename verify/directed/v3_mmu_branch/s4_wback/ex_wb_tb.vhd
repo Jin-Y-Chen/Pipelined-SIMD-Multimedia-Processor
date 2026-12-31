@@ -23,10 +23,16 @@ architecture tb of ex_wb_tb is
     signal ex_rd      : std_logic_vector(REGISTER_LENGTH-1 downto 0) := (others => '-');
     signal ex_rd_ptr  : std_logic_vector(ADDRESS_LENGTH-1 downto 0)  := (others => '-');
     signal ex_wback   : std_logic := '0';
+    signal ex_pc      : std_logic_vector(COUNTER_LENGTH-1 downto 0) := (others => '0');
+    signal ex_sctrl   : std_logic := '0';
+    signal ex_state   : std_logic_vector(1 downto 0) := "00";
 
     signal wb_rd      : std_logic_vector(REGISTER_LENGTH-1 downto 0);
     signal wb_rd_ptr  : std_logic_vector(ADDRESS_LENGTH-1 downto 0);
-    signal wb_wback   : std_logic; 
+    signal wb_wback   : std_logic;
+    signal wb_pc      : std_logic_vector(COUNTER_LENGTH-1 downto 0);
+    signal wb_sctrl   : std_logic;
+    signal wb_state   : std_logic_vector(1 downto 0); 
 
     --------------------------------------------------------------------
     -- Converts SLV to string (your function)
@@ -57,10 +63,15 @@ begin
             ex_rd     => ex_rd,
             ex_rd_ptr => ex_rd_ptr,
             ex_wback  => ex_wback,
-			
+            ex_pc     => ex_pc,
+            ex_sctrl  => ex_sctrl,
+            ex_state  => ex_state,
             wb_rd     => wb_rd,
             wb_rd_ptr => wb_rd_ptr,
-            wb_wback  => wb_wback 
+            wb_wback  => wb_wback,
+            wb_pc     => wb_pc,
+            wb_sctrl  => wb_sctrl,
+            wb_state  => wb_state
         );
 
     --------------------------------------------------------------------

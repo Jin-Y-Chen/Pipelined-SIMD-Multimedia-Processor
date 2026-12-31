@@ -31,7 +31,26 @@ begin
 	
 	main : process(id_instruc)
 		variable var_id_opcode	: std_logic_vector(OPCODE_LENGTH-1 downto 0);
-	begin				 
+	begin
+		-- Before:
+		-- begin
+		-- 	var_id_opcode(5 downto 3) := id_instruc(...);
+		-- 	case var_id_opcode(5 downto 4) is
+		-- 		...  -- outputs assigned only inside case branches
+		-- 		when others =>
+		-- 			null;
+		-- Learn: default-assign every combinational output so unused opcodes cannot infer latches.
+		id_opcode  <= (others => '0');
+		id_rs3_ptr <= (others => '0');
+		id_rs2_ptr <= (others => '0');
+		id_rs1_ptr <= (others => '0');
+		id_rd_ptr  <= (others => '0');
+		id_immed   <= (others => '0');
+		read_sel   <= (others => '0');
+		id_wback   <= '0';
+		id_bctrl   <= '0';
+		id_jump    <= '0';
+
 		var_id_opcode(5 downto 3) := id_instruc(INSTRUCTION_LENGTH-1 downto INSTRUCTION_LENGTH-3);
 		case var_id_opcode(5 downto 4)	is		 
 			when "00" | "01" => 

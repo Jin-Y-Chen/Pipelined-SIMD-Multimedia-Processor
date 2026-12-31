@@ -43,6 +43,7 @@ begin
 	
 	DUT : entity work.register_file
 	port map(
+		clk        => clk,
 		read_sel   => read_sel,
 		id_rs3_ptr => id_rs3_ptr,
 		id_rs2_ptr => id_rs2_ptr,

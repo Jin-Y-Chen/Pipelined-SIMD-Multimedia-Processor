@@ -62,7 +62,7 @@ begin
     port map (
         clk      => clk,
         rst_bar=> rst_bar,  
-        en_bar => enable,  
+        enable => enable,  
         rx       => rx,
         rx_data  => rx_data,
         rx_ready => rx_ready
@@ -84,9 +84,9 @@ begin
         wait for 100 ns;
 
         ----------------------------------------------------------------
-        -- ENABLE UART (active LOW)
+        -- ENABLE UART (active high)
         ----------------------------------------------------------------
-        enable <= '0';
+        enable <= '1';
 
         ----------------------------------------------------------------
         -- SEND BYTES

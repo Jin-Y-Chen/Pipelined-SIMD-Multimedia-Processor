@@ -20,7 +20,7 @@ architecture test_bench of decoder_tb is
     signal id_immed     : std_logic_vector(IMMEDIATE_LENGTH-1 downto 0);
     signal read_sel     : std_logic_vector(2 downto 0);
     signal id_wback     : std_logic;
-    signal id_branch    : std_logic;
+    signal id_bctrl     : std_logic;
     signal id_jump      : std_logic;
 
 begin
@@ -36,7 +36,7 @@ begin
             id_immed    => id_immed,
             read_sel    => read_sel,
             id_wback    => id_wback,
-            id_branch   => id_branch,
+            id_bctrl    => id_bctrl,
             id_jump     => id_jump
         );
 

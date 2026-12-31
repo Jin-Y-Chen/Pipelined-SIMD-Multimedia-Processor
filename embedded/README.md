@@ -67,5 +67,5 @@ Sim TBs read `embedded/build/data_hazard.txt` and write `embedded/debug/register
 
 ```bash
 make tests
-make sim TEST=Multimedia_Processor_Unit GUI=1
+make sim Multimedia_Processor_Unit 1 GUI=1
 ```

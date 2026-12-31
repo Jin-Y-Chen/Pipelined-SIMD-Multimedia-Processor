@@ -8,12 +8,12 @@
 #
 # Command:  source scr/lib/env.sh v3_mmu_branch && sim pc
 
-verify = "verify/directed/mmu_branch_v1"
+verify = "verify/directed/v3_mmu_branch"
 
 [load_immediate]
 files = [
     "rtl/v3_mmu_branch/pkg/load_immediate.vhd",
-    "verify/directed/mmu_branch_v1/s3_execute/load_immediate_tb.vhd",
+    "verify/directed/v3_mmu_branch/s3_execute/load_immediate_tb.vhd",
     "rtl/v3_mmu_branch/pkg/numeric_var.vhd",
     "rtl/v3_mmu_branch/pkg/arithmetic/signed_asm.vhd",
     "rtl/v3_mmu_branch/pkg/arithmetic/unsigned_asm.vhd",
@@ -25,7 +25,7 @@ files = [
 [rest_instruction]
 files = [
     "rtl/v3_mmu_branch/pkg/rest_instruction.vhd",
-    "verify/directed/mmu_branch_v1/s3_execute/rest_instruction_tb.vhd",
+    "verify/directed/v3_mmu_branch/s3_execute/rest_instruction_tb.vhd",
     "rtl/v3_mmu_branch/pkg/numeric_var.vhd",
     "rtl/v3_mmu_branch/pkg/arithmetic/signed_asm.vhd",
     "rtl/v3_mmu_branch/pkg/arithmetic/unsigned_asm.vhd",
@@ -37,7 +37,7 @@ files = [
 [saturate_math]
 files = [
     "rtl/v3_mmu_branch/pkg/staturated_math.vhd",
-    "verify/directed/mmu_branch_v1/s3_execute/saturation_math_tb.vhd",
+    "verify/directed/v3_mmu_branch/s3_execute/saturation_math_tb.vhd",
     "rtl/v3_mmu_branch/pkg/numeric_var.vhd",
     "rtl/v3_mmu_branch/pkg/arithmetic/signed_asm.vhd",
     "rtl/v3_mmu_branch/pkg/arithmetic/unsigned_asm.vhd",
@@ -49,77 +49,77 @@ files = [
 [decoder]
 files = [
     "rtl/v3_mmu_branch/core/stages/decoder.vhd",
-    "verify/directed/mmu_branch_v1/s2_decode/decoder_tb.vhd",
+    "verify/directed/v3_mmu_branch/s2_decode/decoder_tb.vhd",
     "rtl/v3_mmu_branch/pkg/numeric_var.vhd"
 ]
 
 [ex_wb]
 files = [
     "rtl/v3_mmu_branch/core/stages/ex_wb.vhd",
-    "verify/directed/mmu_branch_v1/s4_wback/ex_wb_tb.vhd",
+    "verify/directed/v3_mmu_branch/s4_wback/ex_wb_tb.vhd",
     "rtl/v3_mmu_branch/pkg/numeric_var.vhd"
 ]
 
 [fsm]
 files = [
     "rtl/v3_mmu_branch/core/control/fsm.vhd",
-    "verify/directed/mmu_branch_v1/s3_execute/state_fsm_tb.vhd",
+    "verify/directed/v3_mmu_branch/s3_execute/state_fsm_tb.vhd",
     "rtl/v3_mmu_branch/pkg/numeric_var.vhd"
 ]
 
 [id_ex]
 files = [
     "rtl/v3_mmu_branch/core/stages/id_ex.vhd",
-    "verify/directed/mmu_branch_v1/s3_execute/id_ex_tb.vhd",
+    "verify/directed/v3_mmu_branch/s3_execute/id_ex_tb.vhd",
     "rtl/v3_mmu_branch/pkg/numeric_var.vhd"
 ]
 
 [if_id]
 files = [
     "rtl/v3_mmu_branch/core/stages/if_id.vhd",
-    "verify/directed/mmu_branch_v1/s2_decode/if_id_tb.vhd",
+    "verify/directed/v3_mmu_branch/s2_decode/if_id_tb.vhd",
     "rtl/v3_mmu_branch/pkg/numeric_var.vhd"
 ]
 
 [instruction_file]
 files = [
     "rtl/v3_mmu_branch/mem/instruction_file.vhd",
-    "verify/directed/mmu_branch_v1/s1_fetch/instruction_file_tb.vhd",
+    "verify/directed/v3_mmu_branch/s1_fetch/instruction_file_tb.vhd",
     "rtl/v3_mmu_branch/pkg/numeric_var.vhd"
 ]
 
 [pc]
 files = [
     "rtl/v3_mmu_branch/core/stages/pc.vhd",
-    "verify/directed/mmu_branch_v1/s1_fetch/pc_tb.vhd",
+    "verify/directed/v3_mmu_branch/s1_fetch/pc_tb.vhd",
     "rtl/v3_mmu_branch/pkg/numeric_var.vhd"
 ]
 
 [predictor]
 files = [
     "rtl/v3_mmu_branch/core/units/predictor.vhd",
-    "verify/directed/mmu_branch_v1/s2_decode/predictor_tb.vhd",
+    "verify/directed/v3_mmu_branch/s2_decode/predictor_tb.vhd",
     "rtl/v3_mmu_branch/pkg/numeric_var.vhd"
 ]
 
 [register_file]
 files = [
     "rtl/v3_mmu_branch/core/units/register_file.vhd",
-    "verify/directed/mmu_branch_v1/s2_decode/register_file_tb.vhd",
+    "verify/directed/v3_mmu_branch/s2_decode/register_file_tb.vhd",
     "rtl/v3_mmu_branch/pkg/numeric_var.vhd"
 ]
 
 [target_buffer]
 files = [
     "rtl/v3_mmu_branch/core/units/target_buffer.vhd",
-    "verify/directed/mmu_branch_v1/s1_fetch/target_buffer_tb.vhd",
+    "verify/directed/v3_mmu_branch/s1_fetch/target_buffer_tb.vhd",
     "rtl/v3_mmu_branch/pkg/numeric_var.vhd"
 ]
 
 [Multimedia_Processor_Unit]
 files = [
     "rtl/v3_mmu_branch/core/Multimedia_Processor_Unit.vhd",
-    "verify/directed/mmu_branch_v1/Multimedia_Processor_Unit_tb.vhd",
+    "verify/directed/v3_mmu_branch/Multimedia_Processor_Unit_tb.vhd",
     "rtl/v3_mmu_branch/pkg/numeric_var.vhd",
     "rtl/v3_mmu_branch/pkg/arithmetic/signed_asm.vhd",
     "rtl/v3_mmu_branch/pkg/arithmetic/unsigned_asm.vhd",

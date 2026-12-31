@@ -31,7 +31,16 @@ begin
 	main : process(   
 		ex_opcode,
 		fw_rs3, fw_rs2, fw_rs1, ex_immed, ex_bctrl)
-	begin	
+	begin
+		-- Before:
+		-- begin
+		-- 	case ex_opcode(OPCODE_LENGTH-1 downto OPCODE_LENGTH-2) is
+		-- 		...  -- no default for ex_rd / ex_sctrl
+		-- 		when others =>
+		-- Learn: default-assign ALU outputs before the opcode case.
+		ex_rd    <= (others => '0');
+		ex_sctrl <= '0';
+
 		case ex_opcode(OPCODE_LENGTH-1 downto OPCODE_LENGTH-2) is 
 			when "00" | "01" =>
 				LDI_memory(		 	--ref. procedure_package/load_immediate.vhd

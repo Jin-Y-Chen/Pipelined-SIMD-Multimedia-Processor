@@ -88,12 +88,14 @@ begin
         -------------------------------------------------------------------
         -- 1. Apply reset
         -------------------------------------------------------------------
-        reset_bar <= '0';
-        enable    <= '0'; 
+        reset_bar  <= '0';
+        enable     <= '0';
+        flush_ctrl <= '0';
+        if_pc      <= (others => '0');
+        iff_target <= (others => '0');
         wait for PERIOD/2;
         reset_bar <= '1';
-        enable    <= '1'; 
-		flush_ctrl <= '1';
+        enable    <= '1';
         wait until rising_edge(clk);
 
         -------------------------------------------------------------------

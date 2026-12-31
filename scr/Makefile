@@ -1,6 +1,6 @@
-#   make -C scr sim TEST=pc
-#   make -C scr sim TEST=Multimedia_Processor_Unit GUI=1
-#   make -C scr syn TEST=pc VARIANT=v1_mmu_core
+#   make -C scr sim pc
+#   make -C scr sim Multimedia_Processor_Unit 3
+#   make -C scr syn Multimedia_Processor_Unit 1
 # File sets: ../config/$(VARIANT).toml  (do not edit recipes to add a DUT)
 
 SHELL   := /bin/bash
@@ -13,9 +13,36 @@ VARIANT ?= v1_mmu_core
 TEST    ?= pc
 GUI     ?= 0
 TIME    ?= 1ms
+
+# Shorthand: make -C scr sim Multimedia_Processor_Unit 3
+KNOWN   := help env elab sim syn regress clean
+ARGS    := $(filter-out $(KNOWN),$(MAKECMDGOALS))
+ver_of   = $(if $(filter 1 v1 v1_mmu_core,$1),v1_mmu_core,$(if $(filter 2 v2 v2_mmu_USART,$1),v2_mmu_USART,$(if $(filter 3 v3 v3_mmu_branch,$1),v3_mmu_branch,)))
+
+ifneq ($(filter elab sim syn regress env,$(MAKECMDGOALS)),)
+  ifneq ($(call ver_of,$(word 1,$(ARGS))),)
+    ifeq ($(origin VARIANT),file)
+      VARIANT := $(call ver_of,$(word 1,$(ARGS)))
+    endif
+  else ifneq ($(word 1,$(ARGS)),)
+    ifeq ($(origin TEST),file)
+      TEST := $(word 1,$(ARGS))
+    endif
+    ifneq ($(call ver_of,$(word 2,$(ARGS))),)
+      ifeq ($(origin VARIANT),file)
+        VARIANT := $(call ver_of,$(word 2,$(ARGS)))
+      endif
+    endif
+  endif
+endif
+
 CFG     := $(REPO)/config/$(VARIANT).toml
 
-.PHONY: help env elab sim syn regress clean
+.PHONY: help env elab sim syn regress clean $(ARGS)
+
+# Extra words on the command line are TEST / version, not real targets.
+$(ARGS):
+	@:
 
 .DEFAULT_GOAL := help
 
@@ -23,10 +50,10 @@ run = cd "$(REPO)" && . scr/lib/env.sh $(VARIANT) >/dev/null &&
 
 help:
 	@echo "scr/  VARIANT=$(VARIANT)  TEST=$(TEST)  GUI=$(GUI)  TIME=$(TIME)  V=$(if $(V),1,0)"
-	@echo "  elab      scr/bin/elab \$$TEST"
-	@echo "  sim       scr/bin/sim  \$$TEST   (GUI=1 waveform)"
-	@echo "  syn       scr/bin/syn  \$$TEST"
-	@echo "  regress   scr/bin/regress"
+	@echo "  elab      make elab TEST [1|2|3]"
+	@echo "  sim       make sim TEST [1|2|3]   e.g. make sim Multimedia_Processor_Unit 3"
+	@echo "  syn       make syn TEST [1|2|3]"
+	@echo "  regress   make regress [1|2|3]"
 	@echo "  env       source scr/lib/env.sh"
 	@echo "  clean     vivado/ xsim logs"
 	@echo "  TEST names in config/$(VARIANT).toml:"

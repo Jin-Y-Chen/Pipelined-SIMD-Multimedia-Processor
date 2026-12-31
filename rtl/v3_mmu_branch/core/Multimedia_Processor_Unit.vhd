@@ -279,7 +279,7 @@ begin
 		id_pc  	  	=> id_pc,
 		id_target 	=> id_target, 
 		
-		--outputs(branch)   
+		--outputs(branch)
 		iff_target 	=> iff_target, 
 		
 		--outputs(debug)
@@ -340,7 +340,8 @@ begin
 		port map ( 
 		--inputs(branch)
 		id_pc	 	=> id_pc,
-		id_immed	=> id_immed,
+		-- Learn: slice the field to the port width; unused high bits cause a compile error.
+		id_immed	=> id_immed(COUNTER_LENGTH-1 downto 0),
 		ifd_target	=> ifd_target,
 		id_bctrl	=> id_bctrl,
 		
@@ -402,6 +403,8 @@ begin
 		clk 		=> clk,	 
 		enable		=> enable,
 		reset_bar 	=> reset_bar,
+		-- Learn: a mispredict must squash both IF/ID and ID/EX.
+		flush_ctrl	=> flush_ctrl,
 		
 		--inputs(data)
 		id_pc		=> id_pc,
@@ -584,6 +587,7 @@ begin
 	id_tctrl_i  <= id_tctrl;
 	
 	id_state_i   <= id_state;
+	id_brch       <= id_pctrl;
 	id_brch_i     <= id_brch;
 	
 	id_rs3_i     <= id_rs3;

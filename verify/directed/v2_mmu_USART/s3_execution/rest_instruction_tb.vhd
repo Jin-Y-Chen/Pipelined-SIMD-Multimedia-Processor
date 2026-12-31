@@ -2,7 +2,6 @@ library ieee;
 use ieee.std_logic_1164.all;
 use ieee.numeric_std.all;
 use work.numeric_var.all;
-use work.all;
 
 entity mmu_RSI_tb is 
 end mmu_RSI_tb;
@@ -72,19 +71,10 @@ begin
 	UUT : entity work.mmu 
 		port map(
         opcode      => opcode,
-
-        in_rs3    	=> in_rs3,
-        in_rs2    	=> in_rs2,
-        in_rs1    	=> in_rs1,
+        fw_rs3    	=> in_rs3,
+        fw_rs2    	=> in_rs2,
+        fw_rs1    	=> in_rs1,
         in_immed    => in_immed,
-		
-		rs3_ptr		=> rs3_ptr,
-		rs2_ptr		=> rs2_ptr,
-		rs1_ptr		=> rs1_ptr,
-		
-		wb_rd 	  	=> wb_rd,
-		wb_rd_ptr 	=> wb_rd_ptr,
-		in_wback 	=> in_wback,
         out_rd   	=> out_rd
 		);
 		   
@@ -101,7 +91,8 @@ begin
     -- TEST: Opcode 110001
     --------------------------------------------------------------------
 	opcode <= "110001";	  	 
-	in_immed <= x"0004"; 
+	in_immed <= x"0004";
+	in_rs3 <= (others => '0');
 	in_rs2 <=(others => '-');
 	in_rs1 <= x"700870077006700570047003F0027001";
 	wait for period;
@@ -272,5 +263,6 @@ begin
 	wait for period;	  
 	
     report "TEST COMPLETED: rest of the instruction" severity warning;
+	wait;
 	end process;
 end test_bench; 

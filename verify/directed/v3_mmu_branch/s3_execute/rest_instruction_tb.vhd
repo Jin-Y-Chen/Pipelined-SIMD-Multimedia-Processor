@@ -2,7 +2,6 @@ library ieee;
 use ieee.std_logic_1164.all;
 use ieee.numeric_std.all;
 use work.numeric_var.all;
-use work.all;
 
 entity mmu_RSI_tb is 
 end mmu_RSI_tb;
@@ -17,11 +16,8 @@ architecture test_bench of mmu_RSI_tb is
 	signal ex_immed		: std_logic_vector(IMMEDIATE_LENGTH-1 downto 0);	
 	
 	--branching
-	signal ex_pctrl		: std_logic;
-	signal ex_pc		: std_logic_vector(COUNTER_LENGTH-1 downto 0);
-	signal ex_brch		: std_logic;
-	signal pc_sctrl		: std_logic;
-	signal flush_ctrl 	: std_logic;
+	signal ex_bctrl		: std_logic := '0';
+	signal ex_sctrl		: std_logic;
 	
 	--outputs
 	signal ex_rd		: std_logic_vector(REGISTER_LENGTH-1 downto 0);
@@ -69,20 +65,14 @@ begin
 	
 	UUT : entity work.mmu 
 		port map(
-        ex_opcode      => ex_opcode,
-
+        ex_opcode   => ex_opcode,
         fw_rs3    	=> fw_rs3,
         fw_rs2    	=> fw_rs2,
         fw_rs1    	=> fw_rs1,
         ex_immed    => ex_immed,
-		
-		ex_pctrl	=> ex_pctrl,
-		ex_pc		=> ex_pc,
-		
-		pc_sctrl	=> pc_sctrl,
-		flush_ctrl	=> flush_ctrl, 
-		ex_brch		=> ex_brch,
-        ex_rd   	=> ex_rd
+		ex_bctrl	=> ex_bctrl,
+        ex_rd   	=> ex_rd,
+		ex_sctrl	=> ex_sctrl
 		);
 	
 	-- stimulus process
@@ -94,7 +84,7 @@ begin
 	--------------------------------------------------------------------
     -- TEST: ex_opcode 110001
     --------------------------------------------------------------------
-	ex_brch <= '0';
+	ex_bctrl <= '0';
 	ex_opcode <= "110001";	  	 
 	ex_immed <= x"0004"; 
 	fw_rs2 <=(others => '-');
@@ -274,20 +264,15 @@ begin
 	----------------------------------------------------------------
     -- BRH TEST 1: BEQ (000), rs2 = rs1 ? branch taken
     ----------------------------------------------------------------
-    ex_brch <= '1';
+    ex_bctrl <= '1';
 	ex_opcode <= "111000"; -- top bits "11", subtype "111", func "000"
     fw_rs1    <= x"00000000000000000000000000000011";
     fw_rs2    <= x"00000000000000000000000000000011";
-    ex_pctrl  <= '1';      -- predicted taken
 
     wait for PERIOD;
 
-    assert pc_sctrl = '1'
-        report "BRH BEQ failed: pc_sctrl should be 1"
-        severity error;
-
-    assert flush_ctrl = '0'
-        report "BRH BEQ failed: flush_ctrl should be 0 (prediction correct)"
+    assert ex_sctrl = '1'
+        report "BRH BEQ failed: ex_sctrl should be 1"
         severity error;
 
     ----------------------------------------------------------------
@@ -296,16 +281,11 @@ begin
     ex_opcode <= "111001";
     fw_rs1    <= x"00000000000000000000000000000001";
     fw_rs2    <= x"00000000000000000000000000000010";
-    ex_pctrl  <= '0';      -- predicted NOT taken
 
     wait for PERIOD;
 
-    assert pc_sctrl = '1'
-        report "BRH BNE failed: pc_sctrl should be 1"
-        severity error;
-
-    assert flush_ctrl = '1'
-        report "BRH BNE failed: flush expected due to misprediction"
+    assert ex_sctrl = '1'
+        report "BRH BNE failed: ex_sctrl should be 1"
         severity error;
 
     ----------------------------------------------------------------
@@ -314,16 +294,11 @@ begin
     ex_opcode <= "111010";
     fw_rs1    <= x"00000000000000000000000000000001";
     fw_rs2    <= x"00000000000000000000000000000001";
-    ex_pctrl  <= '1';
 
     wait for PERIOD;
 
-    assert pc_sctrl = '0'
-        report "BRH BGT failed: pc_sctrl should be 0"
-        severity error;
-
-    assert flush_ctrl = '1'
-        report "BRH BGT failed: flush expected"
+    assert ex_sctrl = '0'
+        report "BRH BGT failed: ex_sctrl should be 0"
         severity error;
 
     ----------------------------------------------------------------
@@ -332,34 +307,25 @@ begin
     ex_opcode <= "111011";
     fw_rs1    <= x"00000000000000000000000000000005";
     fw_rs2    <= x"00000000000000000000000000000001";
-    ex_pctrl  <= '0';
 
     wait for PERIOD;
 
-    assert pc_sctrl = '1'
-        report "BRH BLT failed: pc_sctrl should be 1"
-        severity error;
-
-    assert flush_ctrl = '1'
-        report "BRH BLT failed: flush expected"
+    assert ex_sctrl = '1'
+        report "BRH BLT failed: ex_sctrl should be 1"
         severity error;
 
     ----------------------------------------------------------------
     -- BRH TEST 5: JMP (100), unconditional
     ----------------------------------------------------------------
     ex_opcode <= "111100";
-    ex_pctrl  <= '1';
 
     wait for PERIOD;
 
-    assert pc_sctrl = '1'
-        report "BRH JMP failed: pc_sctrl should be 1"
-        severity error;
-
-    assert flush_ctrl = '0'
-        report "BRH JMP failed: no flush expected"
+    assert ex_sctrl = '1'
+        report "BRH JMP failed: ex_sctrl should be 1"
         severity error;
 	
     report "TEST COMPLETED: rest of the instruction" severity warning;
+	wait;
 	end process;
 end test_bench; 

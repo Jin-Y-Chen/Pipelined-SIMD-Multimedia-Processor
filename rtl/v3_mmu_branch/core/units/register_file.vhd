@@ -103,7 +103,15 @@ begin
     register_write : process(clk)
         variable idx : integer;
     begin
-        if falling_edge(clk) then
+        -- Before:
+        -- if falling_edge(clk) then
+        --     if wb_wback = '1' then
+        --         idx := to_integer(unsigned(wb_rd_ptr));
+        --         REG_FILE(idx).data <= wb_rd;
+        --     end if;
+        -- end if;
+        -- Learn: write on the same rising edge as the rest of the pipeline so the half-cycle path is gone.
+        if rising_edge(clk) then
             if wb_wback = '1' then
                 idx := to_integer(unsigned(wb_rd_ptr));
                 REG_FILE(idx).data <= wb_rd;

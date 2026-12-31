@@ -200,11 +200,40 @@ stage_sim_files() {
   rm -f "$MMU_BUILD/instruction_file.txt"
 }
 
+# Wait until xelab has released xsimk.exe and Windows has finished scanning it.
+ready_xsimk() {
+  local snap=$1 exe win i size_a size_b
+  exe=$MMU_BUILD/xsim.dir/$snap/xsimk.exe
+  for i in $(seq 1 40); do
+    [[ -f "$exe" ]] && break
+    sleep 0.25
+  done
+  [[ -f "$exe" ]] || return 1
+
+  size_a=$(stat -c%s "$exe" 2>/dev/null || echo 0)
+  sleep 0.4
+  size_b=$(stat -c%s "$exe" 2>/dev/null || echo 0)
+  [[ "$size_a" == "$size_b" && "$size_a" != 0 ]] || sleep 1
+
+  if is_win; then
+    win=$(to_win "$exe")
+    for i in $(seq 1 16); do
+      if powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$(to_win "$MMU_LIB/ready_xsimk.ps1")" -Exe "$win" >/dev/null 2>&1; then
+        sleep 0.4
+        return 0
+      fi
+      sleep 0.5
+    done
+    return 1
+  fi
+  return 0
+}
+
 # Drop leftover XSim (xsimk.exe lock) and last snapshot so elab can relink.
 clear_prev_run() {
   if is_win; then
     cmd.exe /c "taskkill /IM xsimk.exe /F /T >nul 2>&1 & taskkill /IM xsim.exe /F /T >nul 2>&1 & exit 0" >/dev/null 2>&1 || true
-    sleep 0.3
+    sleep 1
   else
     pkill -9 -x xsimk >/dev/null 2>&1 || true
     pkill -9 -x xsim >/dev/null 2>&1 || true
@@ -323,10 +352,22 @@ xilinx() {
     [[ -n "${MMU_LICENSE_FILE:-}" ]] && export XILINXD_LICENSE_FILE=$MMU_LICENSE_FILE
     (cd "$MMU_BUILD" && "$@" > "$capture" 2>&1); rc=$?
   fi
-  case "$*" in *xsim*) [[ -f "$MMU_BUILD/xsim.log" ]] && cp -f "$MMU_BUILD/xsim.log" "$log" ;;
-    *) [[ -s "$log" ]] || cp -f "$capture" "$log" ;;
+  case "$*" in
+    *xsim*)
+      [[ -f "$MMU_BUILD/xsim.log" ]] && cp -f "$MMU_BUILD/xsim.log" "$log"
+      ;;
+    *vivado*|*synth_vivado.log*)
+      # Vivado writes synth_vivado.log; always refresh the published synth.log.
+      [[ -f "$MMU_BUILD/synth_vivado.log" ]] && cp -f "$MMU_BUILD/synth_vivado.log" "$log"
+      ;;
+    *)
+      [[ -s "$log" ]] || cp -f "$capture" "$log"
+      ;;
   esac
-  if [[ $rc != 0 ]] || log_fail "$log"; then echo "FAIL  $(basename "$log")" >&2; return 1; fi
+  if [[ $rc != 0 ]] || log_fail "$log"; then
+    [[ "${XILINX_QUIET:-}" == 1 ]] || echo "FAIL  $(basename "$log")" >&2
+    return 1
+  fi
   return 0
 }
 
@@ -358,7 +399,7 @@ publish_sim() {
   log=$2
   dest=$MMU_SIM/logs/${snap}.log
   mkdir -p "$MMU_SIM/logs" "$MMU_SIM/waveforms" "$MMU_SIM/results"
-  [[ -f "$log" ]] && cp -f "$log" "$dest"
+  if [[ -f "$log" && "$log" != "$dest" ]]; then cp -f "$log" "$dest"; fi
   wdb=$(find "$MMU_BUILD" -name "${snap}.wdb" 2>/dev/null | head -n1 || true)
   [[ -n "${wdb:-}" ]] && cp -f "$wdb" "$MMU_SIM/waveforms/$(basename "$wdb")"
   for name in register_file.txt buffer_file.txt tsb_buffer.txt out_buffer.txt; do
@@ -368,6 +409,7 @@ publish_sim() {
   echo "PASS  $snap"
   note=$(grep -E '^Note: ' "$dest" | sed 's/\r$//;s/^Note: //' | head -n1 || true)
   [[ -n "${note:-}" ]] && echo "      $note"
+  return 0
 }
 
 # Copy synth artifacts out of vivado/ (work dir) into syn/, same idea as publish_sim.

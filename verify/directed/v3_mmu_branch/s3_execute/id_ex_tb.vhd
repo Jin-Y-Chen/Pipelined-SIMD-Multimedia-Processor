@@ -14,6 +14,7 @@ architecture tb of id_ex_tb is
     signal clk        : std_logic := '0';
     signal enable     : std_logic := '0';
     signal reset_bar  : std_logic := '0';
+    signal flush_ctrl : std_logic := '0';
 
     signal id_pc      : std_logic_vector(COUNTER_LENGTH-1 downto 0) := (others => '0');
     signal id_opcode  : std_logic_vector(OPCODE_LENGTH-1 downto 0) := (others => '0');
@@ -28,10 +29,11 @@ architecture tb of id_ex_tb is
     signal id_rs1_ptr : std_logic_vector(ADDRESS_LENGTH-1 downto 0) := (others => '0');
     signal id_rd_ptr  : std_logic_vector(ADDRESS_LENGTH-1 downto 0) := (others => '0');
 
+    signal id_target  : std_logic_vector(COUNTER_LENGTH-1 downto 0) := (others => '0');
     signal id_state   : std_logic_vector(1 downto 0) := "00";
     signal id_wback   : std_logic := '0';
     signal id_pctrl   : std_logic := '0';
-    signal id_brch     : std_logic := '0';
+    signal id_bctrl   : std_logic := '0';
 
     signal ex_pc      : std_logic_vector(COUNTER_LENGTH-1 downto 0);
     signal ex_opcode  : std_logic_vector(OPCODE_LENGTH-1 downto 0);
@@ -46,10 +48,11 @@ architecture tb of id_ex_tb is
     signal ex_rs1_ptr : std_logic_vector(ADDRESS_LENGTH-1 downto 0);
     signal ex_rd_ptr  : std_logic_vector(ADDRESS_LENGTH-1 downto 0);
 
+    signal ex_target  : std_logic_vector(COUNTER_LENGTH-1 downto 0);
     signal ex_state   : std_logic_vector(1 downto 0);
     signal ex_wback   : std_logic;
     signal ex_pctrl   : std_logic;
-    signal ex_brch     : std_logic;
+    signal ex_bctrl   : std_logic;
 
 begin
 
@@ -61,6 +64,7 @@ begin
             clk        => clk,
             enable     => enable,
             reset_bar  => reset_bar,
+            flush_ctrl => flush_ctrl,
 
             id_pc      => id_pc,
             id_opcode  => id_opcode,
@@ -74,11 +78,12 @@ begin
             id_rs3_ptr => id_rs3_ptr,
             id_rs2_ptr => id_rs2_ptr,
             id_rs1_ptr => id_rs1_ptr,
+            id_target  => id_target,
             id_state   => id_state,
 
             id_wback   => id_wback,
             id_pctrl   => id_pctrl,
-            id_brch     => id_brch,
+            id_bctrl   => id_bctrl,
 
             ex_pc      => ex_pc,
             ex_opcode  => ex_opcode,
@@ -92,11 +97,12 @@ begin
             ex_rs3_ptr => ex_rs3_ptr,
             ex_rs2_ptr => ex_rs2_ptr,
             ex_rs1_ptr => ex_rs1_ptr,
+            ex_target  => ex_target,
             ex_state   => ex_state,
 
             ex_wback   => ex_wback,
             ex_pctrl   => ex_pctrl,
-            ex_brch     => ex_brch
+            ex_bctrl   => ex_bctrl
         );
 
     --------------------------------------------------------------------

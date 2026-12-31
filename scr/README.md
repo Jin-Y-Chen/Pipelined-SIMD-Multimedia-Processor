@@ -25,7 +25,7 @@ scr/
 
 | Variable | Default | |
 |----------|---------|--|
-| `VARIANT` | `v1_mmu_core` | `v2_mmu_USART`, `v3_mmu_branch` |
+| `VARIANT` | `v1_mmu_core` | `v2_mmu_USART`, `v3_mmu_branch`; or version `1` `2` `3` |
 | `TEST` | `pc` | toml heading, e.g. `Multimedia_Processor_Unit` |
 | `GUI` | `0` | `1` opens the XSim waveform |
 | `TIME` | `1ms` | XSim `run` length |
@@ -35,21 +35,22 @@ scr/
 
 ```bash
 make -C scr help
-make -C scr sim TEST=pc
-make -C scr sim TEST=Multimedia_Processor_Unit GUI=1
-make -C scr syn TEST=Multimedia_Processor_Unit VARIANT=v1_mmu_core
-make -C scr regress VARIANT=v1_mmu_core
+make -C scr sim pc
+make -C scr sim Multimedia_Processor_Unit 3
+make -C scr sim Multimedia_Processor_Unit 1 GUI=1
+make -C scr syn Multimedia_Processor_Unit 1
+make -C scr regress 1
 make -C scr clean
-V=1 make -C scr sim TEST=pc
+V=1 make -C scr sim pc
 ```
 
 Same from the repo root (`Makefile` delegates here):
 
 ```bash
-make sim TEST=pc
-make sim TEST=Multimedia_Processor_Unit GUI=1
-make syn TEST=Multimedia_Processor_Unit
-make regress
+make sim pc
+make sim Multimedia_Processor_Unit 3
+make syn Multimedia_Processor_Unit
+make regress 3
 ```
 
 After `source scr/lib/env.sh`, `elab` / `sim` / `syn` / `regress` also work as PATH commands (`scr/bin`).

@@ -8,7 +8,9 @@ entity target_buffer_tb is
 end entity;
 
 architecture tb of target_buffer_tb is
+    signal clk        : std_logic := '0';
     signal pc_counter : std_logic_vector(COUNTER_LENGTH-1 downto 0) := (others => '0');
+    signal iff_target : std_logic_vector(COUNTER_LENGTH-1 downto 0);
     signal id_tctrl   : std_logic := '0';
     signal id_pc      : std_logic_vector(COUNTER_LENGTH-1 downto 0);
     signal id_target  : std_logic_vector(COUNTER_LENGTH-1 downto 0);
@@ -29,13 +31,16 @@ architecture tb of target_buffer_tb is
 	
 begin
     
+    clk <= not clk after 5 ns;
+
     dut : entity work.target_buffer
         port map (
+            clk          => clk,
             if_pc        => pc_counter,
             id_tctrl     => id_tctrl,
             id_pc        => id_pc,
             id_target    => id_target,
-            iff_target   => open,
+            iff_target   => iff_target,
             out_buffer   => out_buffer
         );
     

@@ -35,7 +35,10 @@ begin
 	----------------------------------------------------------------
 	-- Process 2 : State Lookup + Prediction
 	----------------------------------------------------------------
-	state_read : process(id_pc, id_bctrl, wb_sctrl, wb_state, wb_pc)
+	-- Before:
+	-- state_read : process(id_pc, id_bctrl, wb_sctrl, wb_state, wb_pc)
+	-- Learn: a combinational read must list the memory signal, or the output will not update after a write.
+	state_read : process(id_pc, id_bctrl, wb_sctrl, wb_state, wb_pc, TSB)
 	    variable i   	: integer range 0 to 2**(COUNTER_LENGTH)-1;
 	    variable var_state  : std_logic_vector(1 downto 0);
 	begin
@@ -66,7 +69,16 @@ begin
 	state_write : process(clk)
 	    variable j : integer range 0 to 2**(COUNTER_LENGTH)-1;
 	begin	 
-		if falling_edge(clk) then
+		-- Before:
+		-- if falling_edge(clk) then
+		-- 	j := to_integer(unsigned(wb_pc));
+		-- 	if wb_sctrl = '1' then
+		-- 		TSB(j).valid <= '1';
+		-- 		TSB(j).state <= wb_state;
+		-- 	end if;
+		-- end if;
+		-- Learn: predictor state should update on the same rising edge as write-back.
+		if rising_edge(clk) then
 	    	j := to_integer(unsigned(wb_pc));
 		    if wb_sctrl = '1' then
 		        TSB(j).valid <= '1';

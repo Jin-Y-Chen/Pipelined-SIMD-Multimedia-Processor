@@ -30,8 +30,12 @@ begin
 	begin
 	    -- priority: flush > predict > sequential
 	    if flush_ctrl = '1' then
-	        pc_next  <= std_logic_vector(unsigned(brch_pc) + INCREMENT);
-	        if_pc    <= brch_pc;
+	        -- Before:
+	        -- pc_next <= std_logic_vector(unsigned(brch_pc) + INCREMENT);
+	        -- if_pc   <= brch_pc;
+	        -- Learn: if IF/ID inserts a NOP on flush, PC must hold the recovery address so the next cycle fetches it.
+	        pc_next  <= brch_pc;
+	        if_pc    <= pc_current;
 	
 	    elsif id_pctrl = '1' then
 	        pc_next  <= std_logic_vector(unsigned(pred_pc) + INCREMENT);

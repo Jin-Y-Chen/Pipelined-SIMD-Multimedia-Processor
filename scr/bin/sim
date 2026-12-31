@@ -27,6 +27,8 @@ require_env || exit 1
 SNAP=$(tr -d '\r' < "$MMU_BUILD/latest_snap.txt")
 TB=$(tr -d '\r' < "$MMU_BUILD/latest_tb.txt")
 INSTS=$(tr -d '\r' < "$MMU_BUILD/latest_inst.txt" 2>/dev/null || true)
+# xsim launches xsim.dir/$SNAP/xsimk.exe; wait until Windows can start it.
+ready_xsimk "$SNAP" || true
 stage_sim_files
 LOG=$MMU_SIM/logs/${SNAP}.log
 {
@@ -40,19 +42,37 @@ LOG=$MMU_SIM/logs/${SNAP}.log
 rm -f "$MMU_BUILD/xsim.log"
 if [[ "$GUI" == 1 ]]; then
   echo "sim   $SNAP  $MMU_TIME  -gui"
-  echo "      work  vivado/"
-  if is_win; then
-    xilinx "$LOG" "\"$(to_win "$MMU_XSIM")\" $SNAP -gui -tclbatch run.tcl -onfinish stop -onerror stop" || exit 1
-  else
-    xilinx "$LOG" "$MMU_XSIM" "$SNAP" -gui -tclbatch "$MMU_BUILD/run.tcl" -onfinish stop -onerror stop || exit 1
-  fi
 else
   echo "sim   $SNAP  $MMU_TIME"
-  echo "      work  vivado/"
-  if is_win; then
-    xilinx "$LOG" "\"$(to_win "$MMU_XSIM")\" $SNAP -tclbatch run.tcl" || exit 1
-  else
-    xilinx "$LOG" "$MMU_XSIM" "$SNAP" -tclbatch "$MMU_BUILD/run.tcl" || exit 1
-  fi
 fi
+echo "      work  vivado/"
+
+run_xsim() {
+  if [[ "$GUI" == 1 ]]; then
+    if is_win; then
+      xilinx "$LOG" "\"$(to_win "$MMU_XSIM")\" $SNAP -gui -tclbatch run.tcl -onfinish stop -onerror stop"
+    else
+      xilinx "$LOG" "$MMU_XSIM" "$SNAP" -gui -tclbatch "$MMU_BUILD/run.tcl" -onfinish stop -onerror stop
+    fi
+  else
+    if is_win; then
+      xilinx "$LOG" "\"$(to_win "$MMU_XSIM")\" $SNAP -tclbatch run.tcl"
+    else
+      xilinx "$LOG" "$MMU_XSIM" "$SNAP" -tclbatch "$MMU_BUILD/run.tcl"
+    fi
+  fi
+}
+
+# If the kernel is still blocked, relink and try again without a first-try FAIL.
+attempt=1
+while ! XILINX_QUIET=1 run_xsim; do
+  grep -q "child exe not found" "$LOG" || { echo "FAIL  $(basename "$LOG")" >&2; exit 1; }
+  [[ "$attempt" -lt 4 ]] || { echo "FAIL  $(basename "$LOG")" >&2; exit 1; }
+  attempt=$((attempt + 1))
+  sleep 2
+  if [[ -n "$DUT" ]]; then
+    "$MMU_BIN/elab" "$DUT" || exit 1
+    ready_xsimk "$SNAP" || true
+  fi
+done
 publish_sim "$SNAP" "$LOG"

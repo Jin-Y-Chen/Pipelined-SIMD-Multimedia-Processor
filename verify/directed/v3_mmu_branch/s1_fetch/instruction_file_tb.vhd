@@ -5,7 +5,6 @@ use ieee.std_logic_textio.all;
 
 use ieee.numeric_std.all;
 use work.numeric_var.all;
-use work.all;
 
 entity instruction_file_tb is
 end entity;
@@ -40,10 +39,10 @@ architecture tb of instruction_file_tb is
 
     signal if_pc : std_logic_vector(COUNTER_LENGTH-1 downto 0) := (others => '0');
     signal reset_bar   : std_logic := '0';
-    signal in_file  : std_logic_vector(FILE_SIZE-1 downto 0) := (others => '0');
+    signal in_file  : std_logic_vector(work.numeric_var.FILE_SIZE-1 downto 0) := (others => '0');
     signal if_instruc  : std_logic_vector(INSTRUCTION_LENGTH-1 downto 0);
 
-    constant NUM_INSTR : integer := FILE_SIZE / INSTRUCTION_LENGTH;
+    constant NUM_INSTR : integer := work.numeric_var.FILE_SIZE / INSTRUCTION_LENGTH;
 
 begin
 
@@ -60,7 +59,7 @@ begin
 	    variable L        : line;
 	    variable str      : string(1 to INSTRUCTION_LENGTH);
 	    variable chunk    : std_logic_vector(INSTRUCTION_LENGTH-1 downto 0);
-	    variable little_endian      : std_logic_vector(FILE_SIZE-1 downto 0);
+	    variable little_endian      : std_logic_vector(work.numeric_var.FILE_SIZE-1 downto 0);
 	
 	    -- LITTLE-ENDIAN: start at LOW address
 	    variable index    : integer := 0;
