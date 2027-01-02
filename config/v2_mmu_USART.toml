@@ -2,7 +2,7 @@
 #
 # [pc]
 # files = [
-#     "rtl/v2_mmu_USART/core/stages/pc.vhd",
+#     "rtl/v2_mmu_USART/core/unit/pc.vhd",
 #     "verify/.../pc_tb.vhd",
 # ]
 #
@@ -12,57 +12,57 @@ verify = "verify/directed/v2_mmu_USART"
 
 [load_immediate]
 files = [
-    "rtl/v2_mmu_USART/pkg/load_immediate.vhd",
+    "rtl/v2_mmu_USART/pkg/ISA_op/load_immediate.vhd",
     "verify/directed/v2_mmu_USART/s3_execution/load_immediate_tb.vhd",
     "rtl/v2_mmu_USART/pkg/numeric_var.vhd",
-    "rtl/v2_mmu_USART/pkg/arithmetic/signed_asm.vhd",
-    "rtl/v2_mmu_USART/pkg/arithmetic/unsiged_asm.vhd",
-    "rtl/v2_mmu_USART/pkg/rest_instruction.vhd",
-    "rtl/v2_mmu_USART/pkg/saturate_math.vhd",
-    "rtl/v2_mmu_USART/core/units/mmu.vhd"
+    "rtl/v2_mmu_USART/pkg/common_op/signed_asm.vhd",
+    "rtl/v2_mmu_USART/pkg/common_op/unsiged_asm.vhd",
+    "rtl/v2_mmu_USART/pkg/ISA_op/rest_instruction.vhd",
+    "rtl/v2_mmu_USART/pkg/ISA_op/saturate_math.vhd",
+    "rtl/v2_mmu_USART/core/unit/mmu.vhd"
 ]
 
 [rest_instruction]
 files = [
-    "rtl/v2_mmu_USART/pkg/rest_instruction.vhd",
+    "rtl/v2_mmu_USART/pkg/ISA_op/rest_instruction.vhd",
     "verify/directed/v2_mmu_USART/s3_execution/rest_instruction_tb.vhd",
     "rtl/v2_mmu_USART/pkg/numeric_var.vhd",
-    "rtl/v2_mmu_USART/pkg/arithmetic/signed_asm.vhd",
-    "rtl/v2_mmu_USART/pkg/arithmetic/unsiged_asm.vhd",
-    "rtl/v2_mmu_USART/pkg/load_immediate.vhd",
-    "rtl/v2_mmu_USART/pkg/saturate_math.vhd",
-    "rtl/v2_mmu_USART/core/units/mmu.vhd"
+    "rtl/v2_mmu_USART/pkg/common_op/signed_asm.vhd",
+    "rtl/v2_mmu_USART/pkg/common_op/unsiged_asm.vhd",
+    "rtl/v2_mmu_USART/pkg/ISA_op/load_immediate.vhd",
+    "rtl/v2_mmu_USART/pkg/ISA_op/saturate_math.vhd",
+    "rtl/v2_mmu_USART/core/unit/mmu.vhd"
 ]
 
 [saturate_math]
 files = [
-    "rtl/v2_mmu_USART/pkg/saturate_math.vhd",
+    "rtl/v2_mmu_USART/pkg/ISA_op/saturate_math.vhd",
     "verify/directed/v2_mmu_USART/s3_execution/saturation_math_tb.vhd",
     "rtl/v2_mmu_USART/pkg/numeric_var.vhd",
-    "rtl/v2_mmu_USART/pkg/arithmetic/signed_asm.vhd",
-    "rtl/v2_mmu_USART/pkg/arithmetic/unsiged_asm.vhd",
-    "rtl/v2_mmu_USART/pkg/load_immediate.vhd",
-    "rtl/v2_mmu_USART/pkg/rest_instruction.vhd",
-    "rtl/v2_mmu_USART/core/units/mmu.vhd"
+    "rtl/v2_mmu_USART/pkg/common_op/signed_asm.vhd",
+    "rtl/v2_mmu_USART/pkg/common_op/unsiged_asm.vhd",
+    "rtl/v2_mmu_USART/pkg/ISA_op/load_immediate.vhd",
+    "rtl/v2_mmu_USART/pkg/ISA_op/rest_instruction.vhd",
+    "rtl/v2_mmu_USART/core/unit/mmu.vhd"
 ]
 
 [ex_wb]
 files = [
-    "rtl/v2_mmu_USART/core/stages/ex_wb.vhd",
+    "rtl/v2_mmu_USART/core/stage/ex_wb.vhd",
     "verify/directed/v2_mmu_USART/s4_wback/ex_wb_tb.vhd",
     "rtl/v2_mmu_USART/pkg/numeric_var.vhd"
 ]
 
 [id_ex]
 files = [
-    "rtl/v2_mmu_USART/core/stages/id_ex.vhd",
+    "rtl/v2_mmu_USART/core/stage/id_ex.vhd",
     "verify/directed/v2_mmu_USART/s3_execution/id_ex_tb.vhd",
     "rtl/v2_mmu_USART/pkg/numeric_var.vhd"
 ]
 
 [if_id]
 files = [
-    "rtl/v2_mmu_USART/core/stages/if_id.vhd",
+    "rtl/v2_mmu_USART/core/stage/if_id.vhd",
     "verify/directed/v2_mmu_USART/s2_instruction_decode/if_id_tb.vhd",
     "rtl/v2_mmu_USART/pkg/numeric_var.vhd"
 ]
@@ -77,53 +77,53 @@ files = [
 
 [pc]
 files = [
-    "rtl/v2_mmu_USART/core/stages/pc.vhd",
+    "rtl/v2_mmu_USART/core/unit/pc.vhd",
     "verify/directed/v2_mmu_USART/s1_instruction_fetch/pc_tb.vhd",
     "rtl/v2_mmu_USART/pkg/numeric_var.vhd"
 ]
 
 [register_file]
 files = [
-    "rtl/v2_mmu_USART/core/units/register_file.vhd",
+    "rtl/v2_mmu_USART/core/unit/register_file.vhd",
     "verify/directed/v2_mmu_USART/s2_instruction_decode/register_file_tb.vhd",
     "rtl/v2_mmu_USART/pkg/numeric_var.vhd",
-    "rtl/v2_mmu_USART/core/stages/decoder.vhd"
+    "rtl/v2_mmu_USART/core/unit/decoder.vhd"
 ]
 
 [USART_unit]
 files = [
-    "rtl/v2_mmu_USART/bus/USART_unit.vhd",
+    "rtl/v2_mmu_USART/interfaces/USART_unit.vhd",
     "verify/directed/v2_mmu_USART/usart_rx/USART_unit_tb.vhd",
     "rtl/v2_mmu_USART/pkg/numeric_var.vhd",
-    "rtl/v2_mmu_USART/bus/baud_gen.vhd",
-    "rtl/v2_mmu_USART/bus/data_rx.vhd"
+    "rtl/v2_mmu_USART/interfaces/baud_gen.vhd",
+    "rtl/v2_mmu_USART/interfaces/data_rx.vhd"
 ]
 
 [write_back]
 files = [
-    "rtl/v2_mmu_USART/core/units/register_file.vhd",
+    "rtl/v2_mmu_USART/core/unit/register_file.vhd",
     "verify/directed/v2_mmu_USART/s2_instruction_decode/write_back_tb.vhd",
     "rtl/v2_mmu_USART/pkg/numeric_var.vhd",
-    "rtl/v2_mmu_USART/core/stages/decoder.vhd"
+    "rtl/v2_mmu_USART/core/unit/decoder.vhd"
 ]
 
 [Multimedia_Processor_Unit]
 files = [
-    "rtl/v2_mmu_USART/core/Multimedia_Processor_Unit.vhd",
+    "rtl/v2_mmu_USART/top/Multimedia_Processor_Unit.vhd",
     "verify/directed/v2_mmu_USART/Multimedia_Processor_Unit_tb.vhd",
     "rtl/v2_mmu_USART/pkg/numeric_var.vhd",
-    "rtl/v2_mmu_USART/pkg/arithmetic/signed_asm.vhd",
-    "rtl/v2_mmu_USART/pkg/arithmetic/unsiged_asm.vhd",
-    "rtl/v2_mmu_USART/pkg/load_immediate.vhd",
-    "rtl/v2_mmu_USART/pkg/rest_instruction.vhd",
-    "rtl/v2_mmu_USART/pkg/saturate_math.vhd",
-    "rtl/v2_mmu_USART/core/control/forward_unit.vhd",
-    "rtl/v2_mmu_USART/core/stages/decoder.vhd",
-    "rtl/v2_mmu_USART/core/stages/ex_wb.vhd",
-    "rtl/v2_mmu_USART/core/stages/id_ex.vhd",
-    "rtl/v2_mmu_USART/core/stages/if_id.vhd",
-    "rtl/v2_mmu_USART/core/units/mmu.vhd",
-    "rtl/v2_mmu_USART/core/units/register_file.vhd",
+    "rtl/v2_mmu_USART/pkg/common_op/signed_asm.vhd",
+    "rtl/v2_mmu_USART/pkg/common_op/unsiged_asm.vhd",
+    "rtl/v2_mmu_USART/pkg/ISA_op/load_immediate.vhd",
+    "rtl/v2_mmu_USART/pkg/ISA_op/rest_instruction.vhd",
+    "rtl/v2_mmu_USART/pkg/ISA_op/saturate_math.vhd",
+    "rtl/v2_mmu_USART/core/unit/forward_unit.vhd",
+    "rtl/v2_mmu_USART/core/unit/decoder.vhd",
+    "rtl/v2_mmu_USART/core/stage/ex_wb.vhd",
+    "rtl/v2_mmu_USART/core/stage/id_ex.vhd",
+    "rtl/v2_mmu_USART/core/stage/if_id.vhd",
+    "rtl/v2_mmu_USART/core/unit/mmu.vhd",
+    "rtl/v2_mmu_USART/core/unit/register_file.vhd",
     "rtl/v2_mmu_USART/mem/blk_mem_gen_0.vhd",
     "rtl/v2_mmu_USART/mem/instruction_file.vhd"
 ]
@@ -133,27 +133,27 @@ files = [
     "rtl/v2_mmu_USART/top/Processor_Controller.vhd",
     "verify/directed/v2_mmu_USART/Processor_Controller_tb.vhd",
     "rtl/v2_mmu_USART/pkg/numeric_var.vhd",
-    "rtl/v2_mmu_USART/pkg/arithmetic/signed_asm.vhd",
-    "rtl/v2_mmu_USART/pkg/arithmetic/unsiged_asm.vhd",
-    "rtl/v2_mmu_USART/pkg/load_immediate.vhd",
-    "rtl/v2_mmu_USART/pkg/rest_instruction.vhd",
-    "rtl/v2_mmu_USART/pkg/saturate_math.vhd",
-    "rtl/v2_mmu_USART/bus/baud_gen.vhd",
-    "rtl/v2_mmu_USART/bus/data_rx.vhd",
-    "rtl/v2_mmu_USART/bus/USART_unit.vhd",
+    "rtl/v2_mmu_USART/pkg/common_op/signed_asm.vhd",
+    "rtl/v2_mmu_USART/pkg/common_op/unsiged_asm.vhd",
+    "rtl/v2_mmu_USART/pkg/ISA_op/load_immediate.vhd",
+    "rtl/v2_mmu_USART/pkg/ISA_op/rest_instruction.vhd",
+    "rtl/v2_mmu_USART/pkg/ISA_op/saturate_math.vhd",
+    "rtl/v2_mmu_USART/interfaces/baud_gen.vhd",
+    "rtl/v2_mmu_USART/interfaces/data_rx.vhd",
+    "rtl/v2_mmu_USART/interfaces/USART_unit.vhd",
     "rtl/v2_mmu_USART/core/control/control_fsm.vhd",
-    "rtl/v2_mmu_USART/core/control/forward_unit.vhd",
+    "rtl/v2_mmu_USART/core/unit/forward_unit.vhd",
     "rtl/v2_mmu_USART/core/control/instruction_loader.vhd",
-    "rtl/v2_mmu_USART/core/stages/decoder.vhd",
-    "rtl/v2_mmu_USART/core/stages/ex_wb.vhd",
-    "rtl/v2_mmu_USART/core/stages/id_ex.vhd",
-    "rtl/v2_mmu_USART/core/stages/if_id.vhd",
-    "rtl/v2_mmu_USART/core/stages/pc.vhd",
-    "rtl/v2_mmu_USART/core/units/mmu.vhd",
-    "rtl/v2_mmu_USART/core/units/register_file.vhd",
+    "rtl/v2_mmu_USART/core/unit/decoder.vhd",
+    "rtl/v2_mmu_USART/core/stage/ex_wb.vhd",
+    "rtl/v2_mmu_USART/core/stage/id_ex.vhd",
+    "rtl/v2_mmu_USART/core/stage/if_id.vhd",
+    "rtl/v2_mmu_USART/core/unit/pc.vhd",
+    "rtl/v2_mmu_USART/core/unit/mmu.vhd",
+    "rtl/v2_mmu_USART/core/unit/register_file.vhd",
     "rtl/v2_mmu_USART/mem/blk_mem_gen_0.vhd",
     "rtl/v2_mmu_USART/mem/instruction_file.vhd",
-    "rtl/v2_mmu_USART/core/Multimedia_Processor_Unit.vhd"
+    "rtl/v2_mmu_USART/top/Multimedia_Processor_Unit.vhd"
 ]
 
 [numeric_var]
@@ -163,17 +163,17 @@ files = [
 
 [signed_asm]
 files = [
-    "rtl/v2_mmu_USART/pkg/arithmetic/signed_asm.vhd"
+    "rtl/v2_mmu_USART/pkg/common_op/signed_asm.vhd"
 ]
 
 [unsigned_asm]
 files = [
-    "rtl/v2_mmu_USART/pkg/arithmetic/unsiged_asm.vhd"
+    "rtl/v2_mmu_USART/pkg/common_op/unsiged_asm.vhd"
 ]
 
 [baud_gen]
 files = [
-    "rtl/v2_mmu_USART/bus/baud_gen.vhd",
+    "rtl/v2_mmu_USART/interfaces/baud_gen.vhd",
     "rtl/v2_mmu_USART/pkg/numeric_var.vhd"
 ]
 
@@ -191,19 +191,19 @@ files = [
 
 [data_rx]
 files = [
-    "rtl/v2_mmu_USART/bus/data_rx.vhd",
+    "rtl/v2_mmu_USART/interfaces/data_rx.vhd",
     "rtl/v2_mmu_USART/pkg/numeric_var.vhd"
 ]
 
 [decoder]
 files = [
-    "rtl/v2_mmu_USART/core/stages/decoder.vhd",
+    "rtl/v2_mmu_USART/core/unit/decoder.vhd",
     "rtl/v2_mmu_USART/pkg/numeric_var.vhd"
 ]
 
 [forward]
 files = [
-    "rtl/v2_mmu_USART/core/control/forward_unit.vhd",
+    "rtl/v2_mmu_USART/core/unit/forward_unit.vhd",
     "rtl/v2_mmu_USART/pkg/numeric_var.vhd"
 ]
 
@@ -215,11 +215,11 @@ files = [
 
 [mmu]
 files = [
-    "rtl/v2_mmu_USART/core/units/mmu.vhd",
+    "rtl/v2_mmu_USART/core/unit/mmu.vhd",
     "rtl/v2_mmu_USART/pkg/numeric_var.vhd",
-    "rtl/v2_mmu_USART/pkg/arithmetic/signed_asm.vhd",
-    "rtl/v2_mmu_USART/pkg/arithmetic/unsiged_asm.vhd",
-    "rtl/v2_mmu_USART/pkg/load_immediate.vhd",
-    "rtl/v2_mmu_USART/pkg/rest_instruction.vhd",
-    "rtl/v2_mmu_USART/pkg/saturate_math.vhd"
+    "rtl/v2_mmu_USART/pkg/common_op/signed_asm.vhd",
+    "rtl/v2_mmu_USART/pkg/common_op/unsiged_asm.vhd",
+    "rtl/v2_mmu_USART/pkg/ISA_op/load_immediate.vhd",
+    "rtl/v2_mmu_USART/pkg/ISA_op/rest_instruction.vhd",
+    "rtl/v2_mmu_USART/pkg/ISA_op/saturate_math.vhd"
 ]

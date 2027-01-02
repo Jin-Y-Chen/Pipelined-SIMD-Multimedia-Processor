@@ -2,7 +2,7 @@
 #
 # [pc]
 # files = [
-#     "rtl/v1_mmu_core/core/stages/pc.vhd",
+#     "rtl/v1_mmu_core/core/unit/pc.vhd",
 #     "verify/.../pc_tb.vhd",
 # ]
 #
@@ -12,93 +12,93 @@ verify = "verify/directed/v1_mmu_core"
 
 [load_immediate]
 files = [
-    "rtl/v1_mmu_core/pkg/load_immediate.vhd",
+    "rtl/v1_mmu_core/pkg/ISA_op/load_immediate.vhd",
     "verify/directed/v1_mmu_core/s3_execution/load_immediate_tb.vhd",
     "rtl/v1_mmu_core/pkg/numeric_var.vhd",
-    "rtl/v1_mmu_core/pkg/arithmetic/signed_asm.vhd",
-    "rtl/v1_mmu_core/pkg/arithmetic/unsiged_asm.vhd",
-    "rtl/v1_mmu_core/pkg/rest_instruction.vhd",
-    "rtl/v1_mmu_core/pkg/saturate_math.vhd",
-    "rtl/v1_mmu_core/core/units/mmu.vhd"
+    "rtl/v1_mmu_core/pkg/common_op/signed_asm.vhd",
+    "rtl/v1_mmu_core/pkg/common_op/unsiged_asm.vhd",
+    "rtl/v1_mmu_core/pkg/ISA_op/rest_instruction.vhd",
+    "rtl/v1_mmu_core/pkg/ISA_op/saturate_math.vhd",
+    "rtl/v1_mmu_core/core/unit/mmu.vhd"
 ]
 
 [rest_instruction]
 files = [
-    "rtl/v1_mmu_core/pkg/rest_instruction.vhd",
+    "rtl/v1_mmu_core/pkg/ISA_op/rest_instruction.vhd",
     "verify/directed/v1_mmu_core/s3_execution/rest_instruction_tb.vhd",
     "rtl/v1_mmu_core/pkg/numeric_var.vhd",
-    "rtl/v1_mmu_core/pkg/arithmetic/signed_asm.vhd",
-    "rtl/v1_mmu_core/pkg/arithmetic/unsiged_asm.vhd",
-    "rtl/v1_mmu_core/pkg/load_immediate.vhd",
-    "rtl/v1_mmu_core/pkg/saturate_math.vhd",
-    "rtl/v1_mmu_core/core/units/mmu.vhd"
+    "rtl/v1_mmu_core/pkg/common_op/signed_asm.vhd",
+    "rtl/v1_mmu_core/pkg/common_op/unsiged_asm.vhd",
+    "rtl/v1_mmu_core/pkg/ISA_op/load_immediate.vhd",
+    "rtl/v1_mmu_core/pkg/ISA_op/saturate_math.vhd",
+    "rtl/v1_mmu_core/core/unit/mmu.vhd"
 ]
 
 [saturate_math]
 files = [
-    "rtl/v1_mmu_core/pkg/saturate_math.vhd",
+    "rtl/v1_mmu_core/pkg/ISA_op/saturate_math.vhd",
     "verify/directed/v1_mmu_core/s3_execution/saturation_math_tb.vhd",
     "rtl/v1_mmu_core/pkg/numeric_var.vhd",
-    "rtl/v1_mmu_core/pkg/arithmetic/signed_asm.vhd",
-    "rtl/v1_mmu_core/pkg/arithmetic/unsiged_asm.vhd",
-    "rtl/v1_mmu_core/pkg/load_immediate.vhd",
-    "rtl/v1_mmu_core/pkg/rest_instruction.vhd",
-    "rtl/v1_mmu_core/core/units/mmu.vhd"
+    "rtl/v1_mmu_core/pkg/common_op/signed_asm.vhd",
+    "rtl/v1_mmu_core/pkg/common_op/unsiged_asm.vhd",
+    "rtl/v1_mmu_core/pkg/ISA_op/load_immediate.vhd",
+    "rtl/v1_mmu_core/pkg/ISA_op/rest_instruction.vhd",
+    "rtl/v1_mmu_core/core/unit/mmu.vhd"
 ]
 
 [ex_wb]
 files = [
-    "rtl/v1_mmu_core/core/stages/ex_wb.vhd",
+    "rtl/v1_mmu_core/core/stage/ex_wb.vhd",
     "verify/directed/v1_mmu_core/s4_wback/ex_wb_tb.vhd",
     "rtl/v1_mmu_core/pkg/numeric_var.vhd"
 ]
 
 [id_ex]
 files = [
-    "rtl/v1_mmu_core/core/stages/id_ex.vhd",
+    "rtl/v1_mmu_core/core/stage/id_ex.vhd",
     "verify/directed/v1_mmu_core/s3_execution/id_ex_tb.vhd",
     "rtl/v1_mmu_core/pkg/numeric_var.vhd"
 ]
 
 [if_id]
 files = [
-    "rtl/v1_mmu_core/core/stages/if_id.vhd",
+    "rtl/v1_mmu_core/core/stage/if_id.vhd",
     "verify/directed/v1_mmu_core/s2_instruction_decode/if_id_tb.vhd",
     "rtl/v1_mmu_core/pkg/numeric_var.vhd"
 ]
 
 [pc]
 files = [
-    "rtl/v1_mmu_core/core/stages/pc.vhd",
+    "rtl/v1_mmu_core/core/unit/pc.vhd",
     "verify/directed/v1_mmu_core/s1_instruction_fetch/pc_tb.vhd",
     "rtl/v1_mmu_core/pkg/numeric_var.vhd"
 ]
 
 [register_file]
 files = [
-    "rtl/v1_mmu_core/core/units/register_file.vhd",
+    "rtl/v1_mmu_core/core/unit/register_file.vhd",
     "verify/directed/v1_mmu_core/s2_instruction_decode/register_file_tb.vhd",
     "rtl/v1_mmu_core/pkg/numeric_var.vhd",
-    "rtl/v1_mmu_core/core/stages/decoder.vhd"
+    "rtl/v1_mmu_core/core/unit/decoder.vhd"
 ]
 
 [Multimedia_Processor_Unit]
 files = [
-    "rtl/v1_mmu_core/core/Multimedia_Processor_Unit.vhd",
+    "rtl/v1_mmu_core/top/Multimedia_Processor_Unit.vhd",
     "verify/directed/v1_mmu_core/Multimedia_Processor_Unit_tb.vhd",
     "rtl/v1_mmu_core/pkg/numeric_var.vhd",
-    "rtl/v1_mmu_core/pkg/arithmetic/signed_asm.vhd",
-    "rtl/v1_mmu_core/pkg/arithmetic/unsiged_asm.vhd",
-    "rtl/v1_mmu_core/pkg/load_immediate.vhd",
-    "rtl/v1_mmu_core/pkg/rest_instruction.vhd",
-    "rtl/v1_mmu_core/pkg/saturate_math.vhd",
-    "rtl/v1_mmu_core/core/stages/decoder.vhd",
-    "rtl/v1_mmu_core/core/stages/ex_wb.vhd",
-    "rtl/v1_mmu_core/core/stages/id_ex.vhd",
-    "rtl/v1_mmu_core/core/stages/if_id.vhd",
-    "rtl/v1_mmu_core/core/stages/pc.vhd",
-    "rtl/v1_mmu_core/core/units/mmu.vhd",
-    "rtl/v1_mmu_core/core/units/register_file.vhd",
+    "rtl/v1_mmu_core/pkg/common_op/signed_asm.vhd",
+    "rtl/v1_mmu_core/pkg/common_op/unsiged_asm.vhd",
+    "rtl/v1_mmu_core/pkg/ISA_op/load_immediate.vhd",
+    "rtl/v1_mmu_core/pkg/ISA_op/rest_instruction.vhd",
+    "rtl/v1_mmu_core/pkg/ISA_op/saturate_math.vhd",
+    "rtl/v1_mmu_core/core/unit/decoder.vhd",
+    "rtl/v1_mmu_core/core/stage/ex_wb.vhd",
+    "rtl/v1_mmu_core/core/stage/id_ex.vhd",
+    "rtl/v1_mmu_core/core/stage/if_id.vhd",
+    "rtl/v1_mmu_core/core/unit/pc.vhd",
+    "rtl/v1_mmu_core/core/unit/mmu.vhd",
+    "rtl/v1_mmu_core/core/unit/register_file.vhd",
     "rtl/v1_mmu_core/mem/instruction_file.vhd"
 ]
 
@@ -109,17 +109,17 @@ files = [
 
 [signed_asm]
 files = [
-    "rtl/v1_mmu_core/pkg/arithmetic/signed_asm.vhd"
+    "rtl/v1_mmu_core/pkg/common_op/signed_asm.vhd"
 ]
 
 [unsigned_asm]
 files = [
-    "rtl/v1_mmu_core/pkg/arithmetic/unsiged_asm.vhd"
+    "rtl/v1_mmu_core/pkg/common_op/unsiged_asm.vhd"
 ]
 
 [decoder]
 files = [
-    "rtl/v1_mmu_core/core/stages/decoder.vhd",
+    "rtl/v1_mmu_core/core/unit/decoder.vhd",
     "rtl/v1_mmu_core/pkg/numeric_var.vhd"
 ]
 
@@ -131,11 +131,11 @@ files = [
 
 [mmu]
 files = [
-    "rtl/v1_mmu_core/core/units/mmu.vhd",
+    "rtl/v1_mmu_core/core/unit/mmu.vhd",
     "rtl/v1_mmu_core/pkg/numeric_var.vhd",
-    "rtl/v1_mmu_core/pkg/arithmetic/signed_asm.vhd",
-    "rtl/v1_mmu_core/pkg/arithmetic/unsiged_asm.vhd",
-    "rtl/v1_mmu_core/pkg/load_immediate.vhd",
-    "rtl/v1_mmu_core/pkg/rest_instruction.vhd",
-    "rtl/v1_mmu_core/pkg/saturate_math.vhd"
+    "rtl/v1_mmu_core/pkg/common_op/signed_asm.vhd",
+    "rtl/v1_mmu_core/pkg/common_op/unsiged_asm.vhd",
+    "rtl/v1_mmu_core/pkg/ISA_op/load_immediate.vhd",
+    "rtl/v1_mmu_core/pkg/ISA_op/rest_instruction.vhd",
+    "rtl/v1_mmu_core/pkg/ISA_op/saturate_math.vhd"
 ]

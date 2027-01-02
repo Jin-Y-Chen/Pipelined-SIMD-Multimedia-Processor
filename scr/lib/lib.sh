@@ -167,7 +167,7 @@ compile_rank() {
   n=$(basename "$1"); n=${n,,}; p=${1,,}
   if [[ "$n" == *_tb.vhd ]]; then printf 5
   elif [[ "$n" == numeric_var.vhd ]]; then printf 0
-  elif [[ "$p" == */pkg/arithmetic/* ]]; then printf 1
+  elif [[ "$p" == */pkg/common_op/* ]]; then printf 1
   elif [[ "$p" == */pkg/* ]]; then printf 2
   elif [[ "$n" == multimedia_processor_unit.vhd || "$n" == processor_controller.vhd ]]; then printf 4
   else printf 3

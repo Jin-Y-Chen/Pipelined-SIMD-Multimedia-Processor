@@ -43,7 +43,7 @@ RTL variants stay under `rtl/<variant>/`. File sets: `config/<variant>.toml`. Ma
 
 ```
 docs/                 datasheets, specifications, architecture diagrams, images
-rtl/<variant>/        pkg, core/{stages,units,control}, mem, bus, top
+rtl/<variant>/        pkg/{ISA_op,common_op}, core/{stage,unit,control}, mem, interfaces, top
 verify/               directed testbenches, UVM skeleton, assertions, reference models
 sim/                  waveforms, logs, results (copied from vivado/)
 syn/                  reports, logs, results (.dcp) (copied from vivado/)
@@ -136,9 +136,9 @@ Compares EX source pointers (`ex_rs*_ptr`) against the WB destination pointer (`
 ### `mmu` — Multimedia execution core (EX stage)
 Dispatches instruction behavior based on opcode groups. In `mmu_simple_v2`, the EX logic delegates to procedure packages such as:
 
-- `rtl/<variant>/pkg/load_immediate.vhd`
-- `rtl/<variant>/pkg/saturate_math.vhd`
-- `rtl/<variant>/pkg/rest_instruction.vhd`
+- `rtl/<variant>/pkg/ISA_op/load_immediate.vhd`
+- `rtl/<variant>/pkg/ISA_op/saturate_math.vhd`
+- `rtl/<variant>/pkg/ISA_op/rest_instruction.vhd`
 
 This keeps the EX datapath readable while allowing the instruction set to be extended by adding/adjusting procedures.
 
